@@ -83,6 +83,7 @@ export type Capability =
   | 'accountant-read'            // CapabilityRegistry.AccountantRead — accountant only, read-only, org-wide, narrower than hr-read
   | 'project-follow'             // CapabilityRegistry.ProjectFollow — team_lead + heads except head_of_pmo
   | 'personal-task-creator'      // CapabilityRegistry.PersonalTaskCreator — hr + accountant: private to-do tasks in a project of their own
+  | 'roles-access'               // CapabilityRegistry.RolesAccess — who sees the Roles screen
   | 'time-entry-submitter';      // CapabilityRegistry.TimeEntrySubmitter — every role except PMO (head_of_pmo/project_manager) and executive
 
 export function roleAllowed(capabilities: readonly string[] | null | undefined, cap: Capability): boolean {

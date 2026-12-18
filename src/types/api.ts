@@ -1299,3 +1299,28 @@ export interface AutomationRuleDto {
   isActive: boolean;
   createdAt: string;
 }
+
+export type PermissionScope = 'Own' | 'Team' | 'Department' | 'Organisation';
+
+export interface RolePermissionDto {
+  permissionKey: string;
+  description: string;
+  area: string;
+  scope: PermissionScope;
+}
+
+export interface RoleDto {
+  id: string;
+  name: string;
+  description: string | null;
+  isActive: boolean;
+  isStarterRole: boolean;
+  permissions: RolePermissionDto[];
+  holderCount: number;
+}
+
+export interface RoleHolderDto {
+  id: string;
+  name: string;
+  email: string;
+}
