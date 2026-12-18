@@ -3,7 +3,9 @@ import type { TaskStatus } from '@/types/api';
 // ISO date string → "24 May 2026" (null → "Unscheduled")
 export function formatDate(iso: string | null): string {
   if (!iso) return 'Unscheduled';
-  return new Date(iso).toLocaleDateString('en-GB', {
+  // A bare DateOnly would parse as UTC midnight and show the previous day west of UTC.
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? parseDateOnly(iso) : new Date(iso);
+  return date.toLocaleDateString('en-GB', {
     day: 'numeric', month: 'short', year: 'numeric',
   });
 }

@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { toast } from 'sonner';
-import { X, AlertTriangle, BarChart2, Lock, ShieldCheck, UserCircle, Search, Check } from 'lucide-react';
-import { useUserList, useCreateUser, useUpdateUser, useDeleteUser, useResendInvite, useCheckEmailsExist, type CreateUserRequest, type EmailExistsDto } from '../../api/users';
+import { X, AlertTriangle, BarChart2, Lock, ShieldCheck, UserCircle, Search, Check, Plus } from 'lucide-react';
+import { useUserList, useCreateUser, useUpdateUser, useUserRoles, useGiveRole, useRemoveRole, useDeleteUser, useResendInvite, useCheckEmailsExist, type CreateUserRequest, type EmailExistsDto } from '../../api/users';
 import { useTeamList } from '../../api/teams';
 import { useEngineer } from '../../api/engineers';
 import { useMeta } from '../../api/meta';
@@ -26,7 +26,7 @@ import { SearchableSelect } from '@/components/ui/searchable-select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import { formatDate, formatDateTime } from '../../lib/dates';
+import { formatDate, formatDateTime, todayIso } from '../../lib/dates';
 import type { Role, RoleMetaDto, UserDto } from '../../types/api';
 
 const SELECT_CLS = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring';
@@ -59,11 +59,17 @@ function roleLabel(role: string, roles: RoleMetaDto[] | undefined): string {
 function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => void }) {
   const { currentUser } = useAuth();
   const updateUser   = useUpdateUser(user.id);
+  const giveRole     = useGiveRole(user.id);
+  const removeRole   = useRemoveRole(user.id);
   const resendInvite = useResendInvite();
   const deleteUser   = useDeleteUser();
   const { data: teams } = useTeamList();
   const { data: meta  } = useMeta();
+  const { data: heldRoles } = useUserRoles(user.id);
   const { confirm, dialog } = useConfirm();
+  const [addingRole, setAddingRole] = useState(false);
+  const [newRole, setNewRole] = useState('');
+  const [newRoleEndDate, setNewRoleEndDate] = useState('');
 
   const callerRole    = currentUser?.role as Role | undefined;
   const isPmo         = callerRole === 'head_of_pmo' || callerRole === 'project_manager';
@@ -81,11 +87,28 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
 
   const isLocked = !!user.lockedUntil && new Date(user.lockedUntil) > new Date();
 
-  const handleRoleChange = (newRole: string) => {
-    if (!newRole || newRole === user.role) return;
-    updateUser.mutate({ role: newRole as Role }, {
-      onSuccess: () => toast.success('Role updated.'),
-      onError:   () => toast.error('Failed to update role.'),
+  const handleGiveRole = () => {
+    if (!newRole) return;
+    giveRole.mutate({ role: newRole as Role, endDate: newRoleEndDate || undefined }, {
+      onSuccess: () => {
+        toast.success('Role given.');
+        setAddingRole(false);
+        setNewRole('');
+        setNewRoleEndDate('');
+      },
+      onError: (e) => toast.error((e as Error).message || 'Failed to give role.'),
+    });
+  };
+
+  const handleRemoveRole = async (role: Role) => {
+    if (!await confirm({
+      title: `Remove ${roleLabel(role, meta?.roles)}?`,
+      description: 'This person will no longer have the access this role grants.',
+      confirmLabel: 'Remove',
+    })) return;
+    removeRole.mutate(role, {
+      onSuccess: () => toast.success('Role removed.'),
+      onError:   (e) => toast.error((e as Error).message || 'Failed to remove role.'),
     });
   };
 
@@ -167,21 +190,71 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
               <p className="text-sm font-semibold text-foreground">Role &amp; access</p>
             </div>
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-4">
-                <span className="shrink-0 text-xs text-muted-foreground">Role</span>
-                {canEditRole ? (
-                  <select
-                    defaultValue={user.role}
-                    disabled={updateUser.isPending}
-                    onChange={(e) => handleRoleChange(e.target.value)}
-                    className={DRAWER_SELECT}
-                  >
-                    {drawerRoleOptions.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <span className="text-sm capitalize text-foreground">{roleLabel(user.role, meta?.roles)}</span>
+              <div>
+                <span className="text-xs text-muted-foreground">Roles held</span>
+                <div className="mt-1.5 space-y-1.5">
+                  {(heldRoles ?? [{ role: user.role, roleDescription: null, endDate: null, assignedByName: null, assignedAt: user.createdAt }]).map((ra) => (
+                    <div key={ra.role} className="flex items-center justify-between gap-2 rounded-md border border-border px-2.5 py-1.5">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm capitalize text-foreground">{roleLabel(ra.role, meta?.roles)}</p>
+                        {ra.endDate && (
+                          <p className="text-[11px] text-amber-600 dark:text-amber-400">Ends {formatDate(ra.endDate)}</p>
+                        )}
+                      </div>
+                      {canEditRole && (heldRoles?.length ?? 1) > 1 && (
+                        <button
+                          type="button"
+                          disabled={removeRole.isPending}
+                          onClick={() => handleRemoveRole(ra.role as Role)}
+                          className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-destructive disabled:opacity-50"
+                          aria-label={`Remove ${roleLabel(ra.role, meta?.roles)}`}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {canEditRole && (
+                  addingRole ? (
+                    <div className="mt-2 space-y-1.5 rounded-md border border-dashed border-border p-2">
+                      <select
+                        value={newRole}
+                        onChange={(e) => setNewRole(e.target.value)}
+                        className={DRAWER_SELECT}
+                      >
+                        <option value="">Select role…</option>
+                        {drawerRoleOptions
+                          .filter((o) => !heldRoles?.some((ra) => ra.role === o.value))
+                          .map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select>
+                      <input
+                        type="date"
+                        value={newRoleEndDate}
+                        onChange={(e) => setNewRoleEndDate(e.target.value)}
+                        min={todayIso()}
+                        className={DRAWER_SELECT}
+                        aria-label="End date (optional)"
+                      />
+                      <div className="flex gap-1.5">
+                        <Button type="button" size="sm" disabled={!newRole || giveRole.isPending} onClick={handleGiveRole}>
+                          Add
+                        </Button>
+                        <Button type="button" size="sm" variant="secondary" onClick={() => { setAddingRole(false); setNewRole(''); setNewRoleEndDate(''); }}>
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setAddingRole(true)}
+                      className="mt-2 flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    >
+                      <Plus className="h-3 w-3" /> Give another role
+                    </button>
+                  )
                 )}
               </div>
               <div className="flex items-center justify-between gap-4">
