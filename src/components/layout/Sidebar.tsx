@@ -23,6 +23,7 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquarePlus,
+  Shield,
   Moon,
   Mail,
   Archive,
@@ -135,6 +136,7 @@ const MANAGEMENT: NavItem[] = [
 
 const ADMIN: NavItem[] = [
   { to: '/admin/users',      label: 'Users',      icon: UsersRound, description: 'Create, deactivate, and manage user accounts and roles', cap: ['pm-or-above', 'executive-read', 'hr-read'] },
+  { to: '/admin/roles',      label: 'Roles',      icon: Shield,     description: 'See every role, what it allows and who holds it', cap: 'roles-access' },
   { to: '/admin/teams',      label: 'Teams',      icon: Settings2,  description: 'Create and configure teams, assign team leads, and set departments', cap: 'pm-or-above' },
   { to: '/admin/thresholds', label: 'Thresholds', icon: Sliders,    description: 'Configure overwork detection thresholds and escalation timing rules', cap: 'any-head' },
   { to: '/admin/branding',   label: 'Branding',   icon: Palette,    description: "Set your organization's name, accent colour and logo", cap: 'head-only' },

@@ -41,6 +41,7 @@ const ReportsPage = lazy(() => import('./pages/reports/ReportsPage'));
 const WeeklyReportPage = lazy(() => import('./pages/reports/WeeklyReportPage'));
 const FeedbackInboxPage = lazy(() => import('./pages/feedback/FeedbackInboxPage'));
 const UsersPage = lazy(() => import('./pages/admin/UsersPage'));
+const RolesPage = lazy(() => import('./pages/admin/RolesPage'));
 const AuditLogPage = lazy(() => import('./pages/admin/AuditLogPage'));
 const FailedEmailsPage = lazy(() => import('./pages/admin/FailedEmailsPage'));
 const TaskArchivePage = lazy(() => import('./pages/admin/TaskArchivePage'));
@@ -189,6 +190,12 @@ export const router = createBrowserRouter([
             element: <PrivateRoute cap={['any-head', 'hr-read']} />,
             children: [
               { path: 'feedback', element: <FeedbackInboxPage /> },
+            ],
+          },
+          {
+            element: <PrivateRoute cap="roles-access" />,
+            children: [
+              { path: 'admin/roles', element: <RolesPage /> },
             ],
           },
           {
