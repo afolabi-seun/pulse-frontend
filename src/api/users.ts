@@ -27,12 +27,25 @@ export interface CreateUserRequest {
 }
 
 export interface UpdateUserRequest {
-  role?: Role;
   isActive?: boolean;
   unlockAccount?: boolean;
   teamId?: string;
   isQa?: boolean;
   discipline?: string;
+}
+
+/** One of a user's currently-held roles; a null end date means no expiry. */
+export interface RoleAssignmentDto {
+  role: Role;
+  roleDescription: string | null;
+  endDate: string | null;
+  assignedByName: string | null;
+  assignedAt: string;
+}
+
+export interface GiveRoleRequest {
+  role: Role;
+  endDate?: string | null;
 }
 
 export function useUserList(params: UserListParams = {}) {
@@ -57,6 +70,31 @@ export function useUpdateUser(id: string) {
   return useMutation({
     mutationFn: (body: UpdateUserRequest) =>
       client.patch<UserDto>(`/users/${id}`, body).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['users'] }),
+  });
+}
+
+export function useUserRoles(id: string) {
+  return useQuery({
+    queryKey: ['users', id, 'roles'],
+    queryFn: () => client.get<RoleAssignmentDto[]>(`/users/${id}/roles`).then((r) => r.data),
+  });
+}
+
+export function useGiveRole(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: GiveRoleRequest) =>
+      client.post<UserDto>(`/users/${id}/roles`, body).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['users'] }),
+  });
+}
+
+export function useRemoveRole(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (role: Role) =>
+      client.delete<UserDto>(`/users/${id}/roles/${encodeURIComponent(role)}`).then((r) => r.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['users'] }),
   });
 }
