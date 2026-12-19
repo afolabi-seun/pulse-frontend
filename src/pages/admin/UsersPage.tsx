@@ -470,7 +470,8 @@ export default function UsersPage() {
   const { register, control, handleSubmit, setError, reset: resetForm, setValue, watch, formState: { errors } } = useForm<CreateUserRequest>();
   const isQaChecked = watch('isQa');
   const createRoleSelected = watch('role');
-  const isExecutiveRole = createRoleSelected === 'executive';
+  // Leadership and the operating executive are organisation-wide, like Executive: no team.
+  const isExecutiveRole = createRoleSelected === 'executive' || createRoleSelected === 'leadership' || createRoleSelected === 'operating_executive';
   const isHrRole = createRoleSelected === 'hr';
   const isAccountantRole = createRoleSelected === 'accountant';
 

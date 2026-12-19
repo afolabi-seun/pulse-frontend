@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
-import { AlertTriangle, BarChart2, ShieldAlert, TrendingDown, TrendingUp, Users } from 'lucide-react';
+import { AlertTriangle, BarChart2, Flag, ShieldAlert, TrendingDown, TrendingUp, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useLeadershipReport } from '../../api/reports';
+import type { DirectiveReportStatus } from '../../types/api';
 import client from '../../api/client';
 import PageHeader from '../../components/layout/PageHeader';
 import Badge from '../../components/ui/Badge';
@@ -9,6 +11,7 @@ import { DashboardSkeleton } from '@/components/ui/skeleton';
 import ErrorState from '../../components/ui/ErrorState';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Pagination } from '../../components/ui/Pagination';
 import { EngineerUtilizationTable } from '../../components/reports/EngineerUtilizationTable';
 import { cn } from '@/lib/utils';
@@ -29,21 +32,33 @@ async function downloadPdf(weekOf?: string) {
   URL.revokeObjectURL(url);
 }
 
+function directiveStatusBadge(s: DirectiveReportStatus): { label: string; variant: 'green' | 'yellow' | 'red' | 'blue' } {
+  switch (s) {
+    case 'Done': return { label: 'Done', variant: 'green' };
+    case 'Overdue': return { label: 'Overdue', variant: 'red' };
+    case 'AtRisk': return { label: 'At risk', variant: 'yellow' };
+    default: return { label: 'On track', variant: 'blue' };
+  }
+}
+
 export default function LeadershipReportPage() {
   const [weekOf, setWeekOf]           = useState('');
   const [downloading, setDownloading] = useState(false);
   const [capacityPage, setCapacityPage] = useState(1);
   const [escalationPage, setEscalationPage] = useState(1);
   const [blockerPage, setBlockerPage] = useState(1);
+  const [directivePage, setDirectivePage] = useState(1);
   const { data: report, isLoading, error, refetch } = useLeadershipReport(weekOf || undefined);
 
   const CAPACITY_PAGE_SIZE = 10;
   const ESCALATION_PAGE_SIZE = 10;
   const BLOCKER_PAGE_SIZE = 10;
+  const DIRECTIVE_PAGE_SIZE = 10;
   useEffect(() => {
     setCapacityPage(1);
     setEscalationPage(1);
     setBlockerPage(1);
+    setDirectivePage(1);
   }, [report?.weekOf]);
 
   return (
@@ -136,6 +151,63 @@ export default function LeadershipReportPage() {
                 </Card>
               )}
             </div>
+
+            {/* ── Directives ── */}
+            {report.directives.length > 0 && (() => {
+              const totalDirectivePages = Math.ceil(report.directives.length / DIRECTIVE_PAGE_SIZE);
+              const pagedDirectives = report.directives.slice(
+                (directivePage - 1) * DIRECTIVE_PAGE_SIZE,
+                directivePage * DIRECTIVE_PAGE_SIZE,
+              );
+              return (
+                <section>
+                  <div className="mb-3 flex items-center gap-2.5">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-md bg-violet-50 dark:bg-violet-950/40">
+                      <Flag className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+                    </div>
+                    <h2 className="text-sm font-semibold text-foreground">Directives</h2>
+                  </div>
+                  <Card>
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Title</TableHead>
+                            <TableHead>Department</TableHead>
+                            <TableHead>Assigned to</TableHead>
+                            <TableHead>Due</TableHead>
+                            <TableHead>Status</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {pagedDirectives.map((d) => {
+                            const badge = directiveStatusBadge(d.reportStatus);
+                            return (
+                              <TableRow key={d.directiveId}>
+                                <TableCell>
+                                  <Link to={`/directives/${d.directiveId}`} className="text-primary hover:underline">{d.title}</Link>
+                                </TableCell>
+                                <TableCell className="text-muted-foreground">{d.departmentName ?? '—'}</TableCell>
+                                <TableCell className="text-muted-foreground">{d.assignedToName ?? '—'}</TableCell>
+                                <TableCell className="text-muted-foreground">{formatDate(d.dueDate)}</TableCell>
+                                <TableCell><Badge label={badge.label} variant={badge.variant} /></TableCell>
+                              </TableRow>
+                            );
+                          })}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </Card>
+                  <Pagination
+                    hasPrev={directivePage > 1}
+                    hasMore={directivePage < totalDirectivePages}
+                    onPrev={() => setDirectivePage((p) => p - 1)}
+                    onNext={() => setDirectivePage((p) => p + 1)}
+                    page={directivePage}
+                  />
+                </section>
+              );
+            })()}
 
             {/* ── Alerts: at-risk tasks + active blockers ── */}
             {(hasEscalations || hasBlockers) && (

@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle, AlertTriangle, ArrowRight, AtSign, BarChart2, Bell,
-  CheckCircle2, ClipboardList, FlaskConical, GitPullRequest, KeyRound, MessageSquare, PauseCircle, ShieldAlert, Shuffle, XCircle,
+  CheckCircle2, ClipboardList, Flag, FlaskConical, GitPullRequest, KeyRound, MessageSquare, PauseCircle, ShieldAlert, Shuffle, XCircle,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from '../api/notifications';
@@ -54,6 +54,15 @@ const KIND_ICON: Record<string, LucideIcon> = {
   pr_approval_approved:  CheckCircle2,
   pr_approval_rejected:  XCircle,
   pr_approval_reassigned: GitPullRequest,
+  directive_assigned: Flag,
+  directive_accepted: Flag,
+  directive_needs_clarification: Flag,
+  directive_clarification_answered: Flag,
+  directive_done: Flag,
+  directive_cancelled: Flag,
+  directive_all_linked_tasks_done: Flag,
+  directive_due_date_reminder: Flag,
+  directive_overdue: Flag,
 };
 
 const KIND_ICON_BG: Record<string, string> = {
@@ -89,6 +98,15 @@ const KIND_ICON_BG: Record<string, string> = {
   pr_approval_approved:  'bg-emerald-50 dark:bg-emerald-950/40',
   pr_approval_rejected:  'bg-red-50 dark:bg-red-950/40',
   pr_approval_reassigned: 'bg-amber-50 dark:bg-amber-950/40',
+  directive_assigned: 'bg-primary/10',
+  directive_accepted: 'bg-emerald-50 dark:bg-emerald-950/40',
+  directive_needs_clarification: 'bg-amber-50 dark:bg-amber-950/40',
+  directive_clarification_answered: 'bg-primary/10',
+  directive_done: 'bg-emerald-50 dark:bg-emerald-950/40',
+  directive_cancelled: 'bg-muted',
+  directive_all_linked_tasks_done: 'bg-emerald-50 dark:bg-emerald-950/40',
+  directive_due_date_reminder: 'bg-amber-50 dark:bg-amber-950/40',
+  directive_overdue: 'bg-red-50 dark:bg-red-950/40',
 };
 
 const KIND_ICON_CLS: Record<string, string> = {
@@ -124,6 +142,15 @@ const KIND_ICON_CLS: Record<string, string> = {
   pr_approval_approved:  'text-emerald-600 dark:text-emerald-400',
   pr_approval_rejected:  'text-red-500',
   pr_approval_reassigned: 'text-amber-500',
+  directive_assigned: 'text-primary',
+  directive_accepted: 'text-emerald-600 dark:text-emerald-400',
+  directive_needs_clarification: 'text-amber-500',
+  directive_clarification_answered: 'text-primary',
+  directive_done: 'text-emerald-600 dark:text-emerald-400',
+  directive_cancelled: 'text-muted-foreground',
+  directive_all_linked_tasks_done: 'text-emerald-600 dark:text-emerald-400',
+  directive_due_date_reminder: 'text-amber-500',
+  directive_overdue: 'text-red-500',
 };
 
 const KIND_TITLE: Record<string, string> = {
@@ -159,6 +186,15 @@ const KIND_TITLE: Record<string, string> = {
   pr_approval_approved:  'Your PR was approved',
   pr_approval_rejected:  'Your PR was rejected',
   pr_approval_reassigned: 'A PR approval was reassigned to you',
+  directive_assigned: 'Directive assigned to you',
+  directive_accepted: 'Your directive was accepted',
+  directive_needs_clarification: 'A directive needs clarification',
+  directive_clarification_answered: 'Your clarification was answered',
+  directive_done: 'Directive completed',
+  directive_cancelled: 'Directive cancelled',
+  directive_all_linked_tasks_done: 'All tasks for a directive are done',
+  directive_due_date_reminder: 'Directive due soon',
+  directive_overdue: 'Directive overdue',
 };
 
 // Kinds that link to a task (row is clickable, auto-marks read on click)
@@ -208,6 +244,7 @@ function getDateGroup(sentAt: string): DateGroup {
 
 function parsePayload(n: NotificationDto): {
   taskId?: string; taskTitle?: string; reason?: string;
+  directiveId?: string; directiveTitle?: string;
   rejectedByName?: string; flaggedByName?: string; mentionedByName?: string;
   repliedByName?: string; replyText?: string;
   points?: number; assigneeName?: string; teamLeadName?: string;
@@ -218,6 +255,9 @@ function parsePayload(n: NotificationDto): {
     const p = JSON.parse(n.payload) as Record<string, unknown>;
     return {
       taskId:          p['taskId']          as string | undefined,
+      directiveId:     p['directiveId']     as string | undefined,
+      // Only directive notifications carry a bare "title".
+      directiveTitle:  p['directiveId'] ? p['title'] as string | undefined : undefined,
       taskTitle:       p['taskTitle']       as string | undefined,
       reason:          p['reason']          as string | undefined,
       rejectedByName:  p['rejectedByName']  as string | undefined,
@@ -252,10 +292,10 @@ function NotificationItem({ n, onMarkRead, onOpenTask }: {
   n: NotificationDto; onMarkRead: () => void; onOpenTask: (taskId: string) => void;
 }) {
   const navigate   = useNavigate();
-  const { taskId, taskTitle, reason, rejectedByName, flaggedByName, mentionedByName, repliedByName, replyText, points, assigneeName, teamLeadName, count, overdue, tier } = parsePayload(n);
+  const { taskId, taskTitle, reason, rejectedByName, flaggedByName, mentionedByName, repliedByName, replyText, points, assigneeName, teamLeadName, count, overdue, tier, directiveId, directiveTitle } = parsePayload(n);
   const isTaskLink  = TASK_LINK_KINDS.has(n.kind) && !!taskId;
   // The daily due-date digest and the paused-task reminder name no single task: each opens the page that lists them.
-  const pageLink    = PAGE_LINKS[n.kind];
+  const pageLink    = directiveId ? `/directives/${directiveId}` : PAGE_LINKS[n.kind];
   const isDigest    = n.kind === 'escalation_digest';
   const isPausedReminder = n.kind === 'paused_task_reminder';
   const clickable   = isTaskLink || !!pageLink;
@@ -318,8 +358,8 @@ function NotificationItem({ n, onMarkRead, onOpenTask }: {
               — {count} task{count === 1 ? '' : 's'} paused for a week or more
             </span>
           )}
-          {taskTitle && (
-            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">— {taskTitle}</span>
+          {(taskTitle ?? directiveTitle) && (
+            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">— {taskTitle ?? directiveTitle}</span>
           )}
         </div>
 
