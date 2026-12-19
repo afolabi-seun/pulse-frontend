@@ -58,6 +58,7 @@ const ITEMS: CommandItem[] = [
   { id: 'admin-departments', label: 'Departments',         group: 'Admin',    icon: Building2,       to: '/admin/departments', cap: 'head-of-pmo-only' },
   { id: 'admin-users',    label: 'Users',                  group: 'Admin',    icon: UsersRound,      to: '/admin/users',      cap: 'pm-or-above' },
   { id: 'admin-roles',    label: 'Roles',                  group: 'Admin',    icon: Shield,          to: '/admin/roles',      cap: 'roles-access' },
+  { id: 'admin-approvals', label: 'Approvals',            group: 'Admin',    icon: ClipboardCheck,  to: '/admin/approvals',  cap: 'approvals-access' },
   { id: 'admin-teams',    label: 'Teams',                  group: 'Admin',    icon: Settings2,       to: '/admin/teams',      cap: 'pm-or-above' },
   { id: 'admin-thresh',   label: 'Thresholds',             group: 'Admin',    icon: Sliders,         to: '/admin/thresholds', cap: 'any-head' },
   { id: 'admin-audit',    label: 'Audit Log',              group: 'Admin',    icon: ScrollText,      to: '/admin/audit-log',  cap: 'head-only' },

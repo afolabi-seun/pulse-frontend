@@ -90,8 +90,11 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
   const handleGiveRole = () => {
     if (!newRole) return;
     giveRole.mutate({ role: newRole as Role, endDate: newRoleEndDate || undefined }, {
-      onSuccess: () => {
-        toast.success('Role given.');
+      onSuccess: (updated) => {
+        if (updated.roleAwaitingApproval)
+          toast.info(`${roleLabel(updated.roleAwaitingApproval, meta?.roles)} is waiting for a second person's approval.`);
+        else
+          toast.success('Role given.');
         setAddingRole(false);
         setNewRole('');
         setNewRoleEndDate('');
@@ -686,6 +689,7 @@ export default function UsersPage() {
               </p>
             </div>
 
+            {errors.root && <p className="text-xs text-destructive">{errors.root.message}</p>}
             <div className="flex gap-2 border-t border-border bg-muted/30 px-4 py-2.5">
               <Button size="sm" type="submit" loading={createUser.isPending}>Create</Button>
               <Button size="sm" variant="ghost" type="button" onClick={() => { setShowCreate(false); resetForm(); }}>Cancel</Button>

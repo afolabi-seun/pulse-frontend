@@ -33,6 +33,7 @@ const EXACT_TITLES: Record<string, string> = {
   '/admin/departments':          'Departments',
   '/directives':                 'Directives',
   '/admin/roles':                'Roles',
+  '/admin/approvals':            'Approvals',
   '/admin/thresholds':           'Thresholds',
   '/admin/audit-log':            'Audit Log',
   '/admin/failed-emails':        'Failed Emails',

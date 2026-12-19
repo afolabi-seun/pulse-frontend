@@ -754,6 +754,20 @@ export interface UserDto {
   isQa: boolean;
   discipline: Discipline | null;
   createdAt: string;
+  /** Set when giving a role raised an approval request instead of taking effect. */
+  roleAwaitingApproval?: string | null;
+}
+
+/** A sensitive role waiting for a second person before it is given. */
+export interface PendingRoleAssignmentRequestDto {
+  id: string;
+  targetEngineerId: string;
+  targetName: string;
+  roleName: Role;
+  endDate: string | null;
+  requestedById: string;
+  requestedByName: string;
+  expiresAt: string;
 }
 
 // ── Sprints ───────────────────────────────────────────────────────────────────
