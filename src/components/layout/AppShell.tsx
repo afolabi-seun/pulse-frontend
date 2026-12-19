@@ -30,6 +30,8 @@ const EXACT_TITLES: Record<string, string> = {
   '/reports/leadership':         'Leadership Report',
   '/admin/users':                'Users',
   '/admin/teams':                'Teams',
+  '/admin/departments':          'Departments',
+  '/directives':                 'Directives',
   '/admin/roles':                'Roles',
   '/admin/thresholds':           'Thresholds',
   '/admin/audit-log':            'Audit Log',
@@ -39,6 +41,7 @@ const EXACT_TITLES: Record<string, string> = {
 function resolveTitle(pathname: string): string {
   if (EXACT_TITLES[pathname]) return EXACT_TITLES[pathname];
   if (pathname.startsWith('/tasks/'))     return 'Task';
+  if (pathname.startsWith('/directives/')) return 'Directive';
   if (pathname.startsWith('/projects/'))  return 'Project';
   if (pathname.startsWith('/sprints/'))   return 'Sprint';
   if (pathname.startsWith('/engineers/')) return 'Engineer';

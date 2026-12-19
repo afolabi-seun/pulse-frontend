@@ -11,11 +11,13 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ClipboardCheck,
+  Building2,
   ClipboardList,
   Clock,
   Crown,
   History,
   FileText,
+  Flag,
   FolderOpen,
   Gauge,
   HeartPulse,
@@ -94,6 +96,9 @@ interface NavItem {
   /** Accountant has no team, no check-ins, no vitals and no department to give feedback to, and its
    * own Performance page would only ever be empty — independent of the other two flags. */
   hideForAccountant?: boolean;
+  /** Overrides hideForExecutive for leadership and the operating executive, who receive directive
+   * notifications although they otherwise share Executive's read-only menu. */
+  showForDirectives?: boolean;
   end?: boolean;
 }
 
@@ -109,6 +114,7 @@ const PERSONAL: NavItem[] = [
 ];
 
 const WORK: NavItem[] = [
+  { to: '/directives', label: 'Directives', icon: Flag, description: 'High-level outcomes set by leadership, broken down into tasks by department heads', cap: ['any-head', 'directives-access'] },
   { to: '/projects', label: 'Projects',       icon: FolderOpen,    description: 'Browse active and archived projects and view their task throughput', cap: ['pm-or-above', 'executive-read', 'hr-read', 'accountant-read'] },
   { to: '/wiki',     label: 'Wiki',           icon: BookOpen,      description: 'Project documentation and team knowledge base' },
   { to: '/sprints',  label: 'Sprints',        icon: Zap,           description: 'View sprint progress, burndown, and task board' },
@@ -117,8 +123,8 @@ const WORK: NavItem[] = [
 ];
 
 const COMMS: NavItem[] = [
-  { to: '/notifications',             label: 'Notifications',         icon: Bell,    description: 'In-app alerts for task updates, escalations, and system events', hideForExecutive: true, hideForHr: true },
-  { to: '/notifications/preferences', label: 'Notification Settings', icon: BellDot, description: 'Configure which events trigger email or in-app notifications', hideForExecutive: true, hideForHr: true },
+  { to: '/notifications',             label: 'Notifications',         icon: Bell,    description: 'In-app alerts for task updates, escalations, and system events', hideForExecutive: true, hideForHr: true, showForDirectives: true },
+  { to: '/notifications/preferences', label: 'Notification Settings', icon: BellDot, description: 'Configure which events trigger email or in-app notifications', hideForExecutive: true, hideForHr: true, showForDirectives: true },
 ];
 
 const MANAGEMENT: NavItem[] = [
@@ -138,6 +144,7 @@ const ADMIN: NavItem[] = [
   { to: '/admin/users',      label: 'Users',      icon: UsersRound, description: 'Create, deactivate, and manage user accounts and roles', cap: ['pm-or-above', 'executive-read', 'hr-read'] },
   { to: '/admin/roles',      label: 'Roles',      icon: Shield,     description: 'See every role, what it allows and who holds it', cap: 'roles-access' },
   { to: '/admin/teams',      label: 'Teams',      icon: Settings2,  description: 'Create and configure teams, assign team leads, and set departments', cap: 'pm-or-above' },
+  { to: '/admin/departments', label: 'Departments', icon: Building2, description: "Create, edit and deactivate departments, and set each one's head", cap: 'head-of-pmo-only' },
   { to: '/admin/thresholds', label: 'Thresholds', icon: Sliders,    description: 'Configure overwork detection thresholds and escalation timing rules', cap: 'any-head' },
   { to: '/admin/branding',   label: 'Branding',   icon: Palette,    description: "Set your organization's name, accent colour and logo", cap: 'head-only' },
   { to: '/admin/integrations', label: 'Integrations', icon: Plug,    description: "Connect your organization's Slack workspace and Google Chat spaces for alerts", cap: 'any-head' },
@@ -165,7 +172,7 @@ function NavSection({ label, items, allowFn, isHead, isExecutive, isHr, isAccoun
       if (!capOk) return false;
     }
     if (i.hideForHeads && isHead) return false;
-    if (i.hideForExecutive && isExecutive) return false;
+    if (i.hideForExecutive && isExecutive && !(i.showForDirectives && allowFn('directives-access'))) return false;
     if (i.hideForHr && isHr) return false;
     if (i.hideForAccountant && isAccountant) return false;
     return true;
