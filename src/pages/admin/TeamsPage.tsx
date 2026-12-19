@@ -20,14 +20,8 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SearchableSelect } from '@/components/ui/searchable-select';
-import type { EngineerDto, Role, TeamDto } from '../../types/api';
-
-// The roles that can be named as a team's head — the department-head roles.
-const HEAD_ROLES = new Set<Role>(['head_of_rd', 'head_of_product', 'head_of_design', 'head_of_pmo', 'head_of_functional', 'head_of_core_banking', 'head_of_infra_devops']);
-const headOptions = (engineers: EngineerDto[]) => [
-  { value: '', label: 'None (use the department label)' },
-  ...engineers.filter((e) => e.isActive && HEAD_ROLES.has(e.role)).map((e) => ({ value: e.id, label: e.name })),
-];
+import { departmentHeadOptions } from '../../lib/departmentHeads';
+import type { EngineerDto, TeamDto } from '../../types/api';
 
 interface CreateForm { name: string; teamLeadId: string; department: string; headId: string; }
 interface EditForm   { name: string; teamLeadId: string; department: string; headId: string; }
@@ -178,7 +172,7 @@ function TeamCard({ team, canManage, allEngineers }: { team: TeamDto; canManage:
                     onChange={field.onChange}
                     placeholder="Search department heads…"
                     emptyLabel="No matching department heads"
-                    options={headOptions(allEngineers)}
+                    options={departmentHeadOptions(allEngineers, 'None (use the department label)')}
                   />
                 )}
               />
@@ -368,7 +362,7 @@ export default function TeamsPage() {
                       onChange={field.onChange}
                       placeholder="Search department heads…"
                       emptyLabel="No matching department heads"
-                      options={headOptions(eng)}
+                      options={departmentHeadOptions(eng, 'None (use the department label)')}
                     />
                   )}
                 />

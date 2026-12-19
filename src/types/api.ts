@@ -15,7 +15,9 @@ export type Role =
   | 'head_of_infra_devops'
   | 'executive'
   | 'hr'
-  | 'accountant';
+  | 'accountant'
+  | 'leadership'
+  | 'operating_executive';
 
 // ── Meta ─────────────────────────────────────────────────────────────────────
 
@@ -422,6 +424,10 @@ export interface TaskDto {
   pendingRejectionResponse: string | null;
   pendingRejectionRespondedByEngineerId: string | null;
   pendingRejectionRespondedByName: string | null;
+  /** The directive this task delivers, if any. */
+  directiveId?: string | null;
+  /** The only directive detail a task carries. */
+  directiveTitle?: string | null;
   requiresPrApproval: boolean;
   prLink: string | null;
   /** Non-null while a PR approval request is awaiting a decision. */
@@ -706,6 +712,9 @@ export interface LeadershipReportDto {
   engineers: EngineerUtilizationEntry[];
   escalations: EscalationReportEntry[];
   blockers: BlockerReportEntry[];
+  /** Scoped by who may see directives (org-wide, or a head's own department), independently of
+   * isCallerDepartmentScoped. */
+  directives: DirectiveReportEntry[];
   /** True for a department head — totalDeliveredPoints/previousWeekPoints stay org-wide aggregate
    * velocity even then, unlike engineers/escalations/blockers, which are scoped to their department. */
   isCallerDepartmentScoped: boolean;
@@ -1323,4 +1332,108 @@ export interface RoleHolderDto {
   id: string;
   name: string;
   email: string;
+}
+
+// ── Departments ───────────────────────────────────────────────────────────────
+// The real Department record, separate from the free-text Team.department label.
+
+export interface DepartmentDto {
+  id: string;
+  name: string;
+  headId: string | null;
+  headName: string | null;
+  isActive: boolean;
+}
+
+// ── Directives ────────────────────────────────────────────────────────────────
+
+export type DirectiveStatus = 'Assigned' | 'Accepted' | 'NeedsClarification' | 'InProgress' | 'Done' | 'Cancelled';
+export type DirectivePriority = 'Low' | 'Medium' | 'High';
+
+export interface DirectiveDto {
+  id: string;
+  title: string;
+  description: string | null;
+  successCriteria: string | null;
+  assignedByEngineerId: string;
+  assignedByName: string;
+  assignedToEngineerId: string | null;
+  assignedToName: string | null;
+  assignedToDepartmentId: string | null;
+  assignedToDepartmentName: string | null;
+  /** Shared by every copy created from a single assign-to-departments action (DR-02). */
+  departmentAssignmentBatchId: string | null;
+  dueDate: string;
+  isOverdue: boolean;
+  priority: DirectivePriority;
+  status: DirectiveStatus;
+  clarificationNote: string | null;
+  doneAt: string | null;
+  createdAt: string;
+}
+
+export interface DirectiveHistoryDto {
+  id: string;
+  field: string;
+  oldValue: string | null;
+  newValue: string | null;
+  actorId: string;
+  actorName: string | null;
+  changedAt: string;
+}
+
+/** BD-07: assignee, status and due date for every task linked to a directive. */
+export interface LinkedTaskSummaryDto {
+  taskId: string;
+  title: string;
+  assigneeId: string | null;
+  assigneeName: string | null;
+  status: TaskStatus;
+  dueDate: string | null;
+}
+
+/** BD-06: "progress is the share of linked tasks that are done, shown with a count of overdue
+ * linked tasks." */
+export interface DirectiveProgressDto {
+  linkedTaskCount: number;
+  doneTaskCount: number;
+  overdueTaskCount: number;
+  progressPercent: number;
+}
+
+/** Server-computed — whether the current viewer can take each directive action right now. Never
+ * re-derive these client-side; same convention as TaskDto.canApprovePrApproval. */
+export interface DirectiveActionsDto {
+  canAccept: boolean;
+  canRequestClarification: boolean;
+  canAnswerClarification: boolean;
+  canMarkInProgress: boolean;
+  canMarkDone: boolean;
+  canReopen: boolean;
+  canEdit: boolean;
+  canReassign: boolean;
+  canCancel: boolean;
+  /** BD-01/02: whether this caller may link or unlink tasks on this directive. */
+  canManageLinkedTasks: boolean;
+}
+
+export interface DirectiveDetailDto {
+  directive: DirectiveDto;
+  history: DirectiveHistoryDto[];
+  progress: DirectiveProgressDto;
+  linkedTasks: LinkedTaskSummaryDto[];
+  actions: DirectiveActionsDto;
+}
+
+/** RP-01: a directive's status bucket on the Leadership Report. */
+export type DirectiveReportStatus = 'OnTrack' | 'AtRisk' | 'Overdue' | 'Done';
+
+export interface DirectiveReportEntry {
+  directiveId: string;
+  title: string;
+  departmentName: string | null;
+  assignedToEngineerId: string | null;
+  assignedToName: string | null;
+  dueDate: string;
+  reportStatus: DirectiveReportStatus;
 }

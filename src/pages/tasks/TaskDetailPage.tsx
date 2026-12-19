@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useForm, Controller, type UseFormRegisterReturn } from 'react-hook-form';
 import { toast } from 'sonner';
-import { AlertTriangle, Link2, X, Shuffle, FlaskConical, XCircle, Info, Undo2, Pause, Sparkles, UserPlus, ArrowLeftRight, Pencil, GitPullRequest } from 'lucide-react';
+import { AlertTriangle, Link2, X, Shuffle, FlaskConical, XCircle, Info, Undo2, Pause, Sparkles, UserPlus, ArrowLeftRight, Pencil, GitPullRequest, Flag } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import ProgressControl from '../../components/tasks/ProgressControl';
 import { useTask, useUpdateTask, useDeleteTask, useFlagBlocker, useClearBlocker, usePauseTask, useResumeTask, useReturnTaskToBacklog, usePreviewAssign, useAssignTask, useLoanTask, useRecallTask, useTaskDependencies, useAddDependency, useRemoveDependency, useTaskList, useSendToQa, useRecoverMissingQa, useQaSendCandidates, useProposeQaRejection, useConfirmQaRejection, useWithdrawQaRejection, useRespondToQaRejection, useMarkTaskDone, useGroomOwnTask, useAssigneeEditTask, useSubtasks, useAddSubtask, useToggleSubtask, useDeleteSubtask, useLoanSubtask, useRecallSubtask, useTaskMentionCandidates, useHandOffToFrontend, useHandOffToBackend, useHandoffCandidates, useRequestPrApproval, useApprovePrApproval, useRejectPrApproval, useReassignPrApprover } from '../../api/tasks';
@@ -1184,6 +1184,16 @@ export default function TaskDetailPage() {
           ) : undefined
         }
       />
+
+      {/* The task shows its directive's title and nothing else about it. */}
+      {task.directiveId && task.directiveTitle && (
+        <Link
+          to={`/directives/${task.directiveId}`}
+          className="mb-4 inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+        >
+          <Flag className="h-3 w-3" /> {task.directiveTitle}
+        </Link>
+      )}
 
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-4">
       <div className="min-w-0 flex-1">

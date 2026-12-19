@@ -60,6 +60,9 @@ const AccountPage = lazy(() => import('./pages/AccountPage'));
 const WikiIndexPage = lazy(() => import('./pages/wiki/WikiIndexPage'));
 const WikiPageViewPage = lazy(() => import('./pages/wiki/WikiPageViewPage'));
 const PerformancePage = lazy(() => import('./pages/PerformancePage'));
+const DirectivesListPage = lazy(() => import('./pages/directives/DirectivesListPage'));
+const DirectiveDetailPage = lazy(() => import('./pages/directives/DirectiveDetailPage'));
+const DepartmentsPage = lazy(() => import('./pages/admin/DepartmentsPage'));
 
 function PrivateRoute({ exactRole, cap }: { exactRole?: Role; cap?: Capability | Capability[] }) {
   const { currentUser, isLoading, allow } = useAuth();
@@ -190,6 +193,21 @@ export const router = createBrowserRouter([
             element: <PrivateRoute cap={['any-head', 'hr-read']} />,
             children: [
               { path: 'feedback', element: <FeedbackInboxPage /> },
+            ],
+          },
+          {
+            // Department heads see their own department's directives; leadership and the operating
+            // executive see them all. Matches the sidebar item.
+            element: <PrivateRoute cap={['any-head', 'directives-access']} />,
+            children: [
+              { path: 'directives', element: <DirectivesListPage /> },
+              { path: 'directives/:id', element: <DirectiveDetailPage /> },
+            ],
+          },
+          {
+            element: <PrivateRoute cap="head-of-pmo-only" />,
+            children: [
+              { path: 'admin/departments', element: <DepartmentsPage /> },
             ],
           },
           {

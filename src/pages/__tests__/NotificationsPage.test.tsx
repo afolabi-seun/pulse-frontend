@@ -144,3 +144,20 @@ describe('NotificationsPage: paused-task reminder and PMO escalation', () => {
     expect(screen.getByText(/5 pts for Ada — waiting on Lena Lead, Hari Head — neither the team lead nor the department head has acted/)).toBeInTheDocument();
   });
 });
+
+describe('NotificationsPage — directives', () => {
+  it('names the directive and opens it when clicked', () => {
+    mockNotifications.mockReturnValue({
+      data: {
+        items: [{ ...escalated, id: 'n2', kind: 'directive_accepted', payload: JSON.stringify({ directiveId: 'dir-1', title: 'Cut release lead time' }) }],
+        hasMore: false, nextCursor: null,
+      },
+      isLoading: false, error: null, refetch: vi.fn(),
+    });
+    renderWithProviders(<NotificationsPage />);
+
+    expect(screen.getByText(/Cut release lead time/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Your directive was accepted/ }));
+    expect(navigate).toHaveBeenCalledWith('/directives/dir-1');
+  });
+});
