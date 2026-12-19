@@ -143,6 +143,7 @@ const MANAGEMENT: NavItem[] = [
 const ADMIN: NavItem[] = [
   { to: '/admin/users',      label: 'Users',      icon: UsersRound, description: 'Create, deactivate, and manage user accounts and roles', cap: ['pm-or-above', 'executive-read', 'hr-read'] },
   { to: '/admin/roles',      label: 'Roles',      icon: Shield,     description: 'See every role, what it allows and who holds it', cap: 'roles-access' },
+  { to: '/admin/approvals',  label: 'Approvals',  icon: ClipboardCheck, description: 'Decide sensitive roles waiting for a second approver', cap: 'approvals-access' },
   { to: '/admin/teams',      label: 'Teams',      icon: Settings2,  description: 'Create and configure teams, assign team leads, and set departments', cap: 'pm-or-above' },
   { to: '/admin/departments', label: 'Departments', icon: Building2, description: "Create, edit and deactivate departments, and set each one's head", cap: 'head-of-pmo-only' },
   { to: '/admin/thresholds', label: 'Thresholds', icon: Sliders,    description: 'Configure overwork detection thresholds and escalation timing rules', cap: 'any-head' },

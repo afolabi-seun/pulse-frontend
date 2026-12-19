@@ -86,6 +86,7 @@ export type Capability =
   | 'head-of-pmo-only'           // CapabilityRegistry.HeadOfPmoOnly — gates the Departments screen
   | 'directives-access'          // CapabilityRegistry.DirectivesAccess — leadership + operating_executive
   | 'roles-access'               // CapabilityRegistry.RolesAccess — who sees the Roles screen
+  | 'approvals-access'           // CapabilityRegistry.ApprovalsAccess — who sees the Approvals screen
   | 'time-entry-submitter';      // CapabilityRegistry.TimeEntrySubmitter — every role except PMO (head_of_pmo/project_manager) and executive
 
 export function roleAllowed(capabilities: readonly string[] | null | undefined, cap: Capability): boolean {
