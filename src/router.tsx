@@ -42,6 +42,7 @@ const WeeklyReportPage = lazy(() => import('./pages/reports/WeeklyReportPage'));
 const FeedbackInboxPage = lazy(() => import('./pages/feedback/FeedbackInboxPage'));
 const UsersPage = lazy(() => import('./pages/admin/UsersPage'));
 const RolesPage = lazy(() => import('./pages/admin/RolesPage'));
+const ApprovalsPage = lazy(() => import('./pages/admin/ApprovalsPage'));
 const AuditLogPage = lazy(() => import('./pages/admin/AuditLogPage'));
 const FailedEmailsPage = lazy(() => import('./pages/admin/FailedEmailsPage'));
 const TaskArchivePage = lazy(() => import('./pages/admin/TaskArchivePage'));
@@ -208,6 +209,12 @@ export const router = createBrowserRouter([
             element: <PrivateRoute cap="head-of-pmo-only" />,
             children: [
               { path: 'admin/departments', element: <DepartmentsPage /> },
+            ],
+          },
+          {
+            element: <PrivateRoute cap="approvals-access" />,
+            children: [
+              { path: 'admin/approvals', element: <ApprovalsPage /> },
             ],
           },
           {

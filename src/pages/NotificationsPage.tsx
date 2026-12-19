@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle, AlertTriangle, ArrowRight, AtSign, BarChart2, Bell,
-  CheckCircle2, ClipboardList, Flag, FlaskConical, GitPullRequest, KeyRound, MessageSquare, PauseCircle, ShieldAlert, Shuffle, XCircle,
+  CheckCircle2, ClipboardList, Flag, FlaskConical, GitPullRequest, KeyRound, MessageSquare, PauseCircle, ShieldAlert, Shuffle, XCircle, ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from '../api/notifications';
@@ -63,6 +63,10 @@ const KIND_ICON: Record<string, LucideIcon> = {
   directive_all_linked_tasks_done: Flag,
   directive_due_date_reminder: Flag,
   directive_overdue: Flag,
+  role_assignment_requested: ShieldCheck,
+  role_assignment_approved: ShieldCheck,
+  role_assignment_rejected: ShieldCheck,
+  role_assignment_expired: ShieldCheck,
 };
 
 const KIND_ICON_BG: Record<string, string> = {
@@ -107,6 +111,10 @@ const KIND_ICON_BG: Record<string, string> = {
   directive_all_linked_tasks_done: 'bg-emerald-50 dark:bg-emerald-950/40',
   directive_due_date_reminder: 'bg-amber-50 dark:bg-amber-950/40',
   directive_overdue: 'bg-red-50 dark:bg-red-950/40',
+  role_assignment_requested: 'bg-amber-50 dark:bg-amber-950/40',
+  role_assignment_approved: 'bg-emerald-50 dark:bg-emerald-950/40',
+  role_assignment_rejected: 'bg-red-50 dark:bg-red-950/40',
+  role_assignment_expired: 'bg-muted',
 };
 
 const KIND_ICON_CLS: Record<string, string> = {
@@ -151,6 +159,10 @@ const KIND_ICON_CLS: Record<string, string> = {
   directive_all_linked_tasks_done: 'text-emerald-600 dark:text-emerald-400',
   directive_due_date_reminder: 'text-amber-500',
   directive_overdue: 'text-red-500',
+  role_assignment_requested: 'text-amber-500',
+  role_assignment_approved: 'text-emerald-600 dark:text-emerald-400',
+  role_assignment_rejected: 'text-red-500',
+  role_assignment_expired: 'text-muted-foreground',
 };
 
 const KIND_TITLE: Record<string, string> = {
@@ -195,6 +207,10 @@ const KIND_TITLE: Record<string, string> = {
   directive_all_linked_tasks_done: 'All tasks for a directive are done',
   directive_due_date_reminder: 'Directive due soon',
   directive_overdue: 'Directive overdue',
+  role_assignment_requested: 'A role needs your approval',
+  role_assignment_approved: 'Your role request was approved',
+  role_assignment_rejected: 'Your role request was rejected',
+  role_assignment_expired: 'Your role request expired',
 };
 
 // Kinds that link to a task (row is clickable, auto-marks read on click)
@@ -212,6 +228,10 @@ const ESCALATION_KINDS = new Set([
 
 // Summary alerts that name no single task: they open the page that lists the tasks they are about.
 const PAGE_LINKS: Record<string, string> = {
+  role_assignment_requested: '/admin/approvals',
+  role_assignment_approved: '/admin/users',
+  role_assignment_rejected: '/admin/users',
+  role_assignment_expired: '/admin/users',
   escalation_digest: '/escalations',
   paused_task_reminder: '/tasks',
 };
@@ -245,6 +265,7 @@ function getDateGroup(sentAt: string): DateGroup {
 function parsePayload(n: NotificationDto): {
   taskId?: string; taskTitle?: string; reason?: string;
   directiveId?: string; directiveTitle?: string;
+  roleName?: string; targetName?: string;
   rejectedByName?: string; flaggedByName?: string; mentionedByName?: string;
   repliedByName?: string; replyText?: string;
   points?: number; assigneeName?: string; teamLeadName?: string;
@@ -259,6 +280,8 @@ function parsePayload(n: NotificationDto): {
       // Only directive notifications carry a bare "title".
       directiveTitle:  p['directiveId'] ? p['title'] as string | undefined : undefined,
       taskTitle:       p['taskTitle']       as string | undefined,
+      roleName:        p['roleName']        as string | undefined,
+      targetName:      p['targetName']      as string | undefined,
       reason:          p['reason']          as string | undefined,
       rejectedByName:  p['rejectedByName']  as string | undefined,
       flaggedByName:   p['flaggedByName']   as string | undefined,
@@ -292,7 +315,7 @@ function NotificationItem({ n, onMarkRead, onOpenTask }: {
   n: NotificationDto; onMarkRead: () => void; onOpenTask: (taskId: string) => void;
 }) {
   const navigate   = useNavigate();
-  const { taskId, taskTitle, reason, rejectedByName, flaggedByName, mentionedByName, repliedByName, replyText, points, assigneeName, teamLeadName, count, overdue, tier, directiveId, directiveTitle } = parsePayload(n);
+  const { taskId, taskTitle, reason, rejectedByName, flaggedByName, mentionedByName, repliedByName, replyText, points, assigneeName, teamLeadName, count, overdue, tier, directiveId, directiveTitle, roleName, targetName } = parsePayload(n);
   const isTaskLink  = TASK_LINK_KINDS.has(n.kind) && !!taskId;
   // The daily due-date digest and the paused-task reminder name no single task: each opens the page that lists them.
   const pageLink    = directiveId ? `/directives/${directiveId}` : PAGE_LINKS[n.kind];
@@ -357,6 +380,9 @@ function NotificationItem({ n, onMarkRead, onOpenTask }: {
             <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
               — {count} task{count === 1 ? '' : 's'} paused for a week or more
             </span>
+          )}
+          {roleName && targetName && (
+            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">— {roleName} for {targetName}</span>
           )}
           {(taskTitle ?? directiveTitle) && (
             <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">— {taskTitle ?? directiveTitle}</span>
