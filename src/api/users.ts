@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import client from './client';
-import type { UserDto, Role, PagedResult } from '../types/api';
+import type { UserDto, Role, PagedResult, MyRoleRequestDto } from '../types/api';
 
 export interface UserListParams {
   cursor?: string;
@@ -71,6 +71,23 @@ export function useUpdateUser(id: string) {
     mutationFn: (body: UpdateUserRequest) =>
       client.patch<UserDto>(`/users/${id}`, body).then((r) => r.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['users'] }),
+  });
+}
+
+/** The caller's own role requests for this user that are still waiting for approval. */
+export function useMyRoleRequests(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['users', id, 'role-requests'],
+    queryFn: () => client.get<MyRoleRequestDto[]>(`/users/${id}/role-requests`).then((r) => r.data),
+    enabled,
+  });
+}
+
+export function useWithdrawRoleRequest(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (requestId: string) => client.delete<boolean>(`/users/${id}/role-requests/${requestId}`).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['users', id, 'role-requests'] }),
   });
 }
 

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { toast } from 'sonner';
 import { X, AlertTriangle, BarChart2, Lock, ShieldCheck, UserCircle, Search, Check, Plus } from 'lucide-react';
-import { useUserList, useCreateUser, useUpdateUser, useUserRoles, useGiveRole, useRemoveRole, useDeleteUser, useResendInvite, useCheckEmailsExist, type CreateUserRequest, type EmailExistsDto } from '../../api/users';
+import { useUserList, useCreateUser, useUpdateUser, useUserRoles, useGiveRole, useRemoveRole, useMyRoleRequests, useWithdrawRoleRequest, useDeleteUser, useResendInvite, useCheckEmailsExist, type CreateUserRequest, type EmailExistsDto } from '../../api/users';
 import { useTeamList } from '../../api/teams';
 import { useEngineer } from '../../api/engineers';
 import { useMeta } from '../../api/meta';
@@ -84,6 +84,8 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
       : (meta?.roles ?? []);
   // Executive/HR are read-only here — see the same detail as everyone else but can't mutate a user.
   const canEditRole = !isExecutive && !isHr && (isPmo || !!callerMeta?.assignableRoles);
+  const { data: myRoleRequests } = useMyRoleRequests(user.id, canEditRole);
+  const withdrawRequest = useWithdrawRoleRequest(user.id);
 
   const isLocked = !!user.lockedUntil && new Date(user.lockedUntil) > new Date();
 
@@ -100,6 +102,13 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
         setNewRoleEndDate('');
       },
       onError: (e) => toast.error((e as Error).message || 'Failed to give role.'),
+    });
+  };
+
+  const handleWithdraw = (requestId: string) => {
+    withdrawRequest.mutate(requestId, {
+      onSuccess: () => toast.success('Request withdrawn.'),
+      onError:   (e) => toast.error(e.message || 'Failed to withdraw the request.'),
     });
   };
 
@@ -150,7 +159,14 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
       if (!await confirm({ title: `Deactivate ${user.name}?`, description: 'Their data will be preserved.', confirmLabel: 'Deactivate' })) return;
       deleteUser.mutate(user.id, { onSuccess: () => { toast.success('User deactivated.'); onClose(); } });
     } else {
-      updateUser.mutate({ isActive: true }, { onSuccess: () => toast.success('User reactivated.') });
+      updateUser.mutate({ isActive: true }, {
+        onSuccess: (updated) => {
+          const waiting = updated.rolesSentForApproval?.map((r) => roleLabel(r, meta?.roles)).join(', ');
+          if (waiting) toast.info(`User reactivated. Waiting for a second person's approval: ${waiting}.`);
+          else toast.success('User reactivated.');
+        },
+        onError: (e) => toast.error(e.message || 'Failed to reactivate user.'),
+      });
     }
   };
 
@@ -218,6 +234,27 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
                     </div>
                   ))}
                 </div>
+
+                {canEditRole && !!myRoleRequests?.length && (
+                  <ul className="mt-2 space-y-1">
+                    {myRoleRequests.map((request) => (
+                      <li key={request.id} className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span>
+                          {roleLabel(request.roleName, meta?.roles)} is waiting for approval
+                          {request.endDate ? ` (until ${formatDate(request.endDate)})` : ''}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleWithdraw(request.id)}
+                          disabled={withdrawRequest.isPending}
+                          className="shrink-0 font-medium text-primary hover:underline disabled:opacity-50"
+                        >
+                          Withdraw
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
                 {canEditRole && (
                   addingRole ? (
