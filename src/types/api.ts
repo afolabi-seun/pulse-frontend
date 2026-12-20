@@ -756,6 +756,15 @@ export interface UserDto {
   createdAt: string;
   /** Set when giving a role raised an approval request instead of taking effect. */
   roleAwaitingApproval?: string | null;
+  /** Set on reactivation: sensitive roles taken off and raised for approval again. */
+  rolesSentForApproval?: string[] | null;
+}
+
+export interface MyRoleRequestDto {
+  id: string;
+  roleName: Role;
+  endDate: string | null;
+  expiresAt: string;
 }
 
 /** A sensitive role waiting for a second person before it is given. */
