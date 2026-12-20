@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { toast } from 'sonner';
 import { X, AlertTriangle, BarChart2, Lock, ShieldCheck, UserCircle, Search, Check, Plus } from 'lucide-react';
-import { useUserList, useCreateUser, useUpdateUser, useUserRoles, useGiveRole, useRemoveRole, useMyRoleRequests, useWithdrawRoleRequest, useDeleteUser, useResendInvite, useCheckEmailsExist, type CreateUserRequest, type EmailExistsDto } from '../../api/users';
+import { useUserList, useCreateUser, useUpdateUser, useUserRoles, useGiveRole, useRemoveRole, useAssignableRoles, useCanManageUser, useMyRoleRequests, useWithdrawRoleRequest, useDeleteUser, useResendInvite, useCheckEmailsExist, type CreateUserRequest, type EmailExistsDto } from '../../api/users';
 import { useTeamList } from '../../api/teams';
 import { useEngineer } from '../../api/engineers';
 import { useMeta } from '../../api/meta';
@@ -76,16 +76,14 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
   const isExecutive   = callerRole === 'executive';
   const isHr          = callerRole === 'hr';
   const callerMeta    = meta?.roles.find((r) => r.value === callerRole);
-  // Dept head sees their own assignable roles + their own head role in the dropdown
-  const drawerRoleOptions = isPmo
-    ? (meta?.roles ?? [])
-    : callerMeta?.assignableRoles
-      ? (meta?.roles ?? []).filter((r) => r.value === callerRole || callerMeta.assignableRoles!.includes(r.value as Role))
-      : (meta?.roles ?? []);
   // Executive/HR are read-only here — see the same detail as everyone else but can't mutate a user.
   const canEditRole = !isExecutive && !isHr && (isPmo || !!callerMeta?.assignableRoles);
   const { data: myRoleRequests } = useMyRoleRequests(user.id, canEditRole);
   const withdrawRequest = useWithdrawRoleRequest(user.id);
+  // The server says which roles may be given to this person, so nothing offered here can be refused.
+  const { data: assignableRoles } = useAssignableRoles(user.id, canEditRole);
+  const { data: canManage } = useCanManageUser(user.id, !isExecutive && !isHr);
+  const drawerRoleOptions = (meta?.roles ?? []).filter((r) => assignableRoles?.includes(r.value as Role));
 
   const isLocked = !!user.lockedUntil && new Date(user.lockedUntil) > new Date();
 
@@ -256,7 +254,7 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
                   </ul>
                 )}
 
-                {canEditRole && (
+                {canEditRole && drawerRoleOptions.length > 0 && (
                   addingRole ? (
                     <div className="mt-2 space-y-1.5 rounded-md border border-dashed border-border p-2">
                       <select
@@ -266,7 +264,6 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
                       >
                         <option value="">Select role…</option>
                         {drawerRoleOptions
-                          .filter((o) => !heldRoles?.some((ra) => ra.role === o.value))
                           .map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                       </select>
                       <input
@@ -419,7 +416,7 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
         </div>
 
         {/* Footer actions — Executive/HR are read-only, no mutating controls */}
-        {!isExecutive && !isHr && (
+        {!isExecutive && !isHr && canManage && (
           <div className="flex flex-wrap gap-2 border-t border-border bg-muted/30 px-4 py-3">
             {isLocked && (
               <Button size="sm" variant="secondary" onClick={handleUnlock} loading={updateUser.isPending}>
