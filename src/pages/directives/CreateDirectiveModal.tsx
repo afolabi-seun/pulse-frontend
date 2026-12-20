@@ -6,9 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '../../hooks/useAuth';
-import { useEngineerList } from '../../api/engineers';
 import { useDepartmentList } from '../../api/departments';
-import { useCreateDirective, useAssignDirectiveToDepartments } from '../../api/directives';
+import { useCreateDirective, useAssignDirectiveToDepartments, useDirectiveAssignees } from '../../api/directives';
 import type { DirectivePriority } from '../../types/api';
 
 interface CreateDirectiveModalProps {
@@ -19,14 +18,13 @@ interface CreateDirectiveModalProps {
 const PRIORITIES: DirectivePriority[] = ['Low', 'Medium', 'High'];
 
 export default function CreateDirectiveModal({ open, onOpenChange }: CreateDirectiveModalProps) {
-  const { currentUser } = useAuth();
+  const { allow } = useAuth();
   // DR-02: only the Operating Executive assigns to departments — Leadership members only ever
   // assign to a peer. The server is the real gate (directives.assign_department); this just keeps
   // Leadership from filling in a tab that would only come back FORBIDDEN.
-  const canAssignToDepartments = currentUser?.role === 'operating_executive';
-  const { data: engineers } = useEngineerList(open);
+  const canAssignToDepartments = allow('directives-assign-departments');
+  const { data: assignees } = useDirectiveAssignees(open);
   const { data: departments } = useDepartmentList(open);
-  const leadershipPeers = (engineers ?? []).filter((e) => e.role === 'leadership' || e.role === 'operating_executive');
 
   const [mode, setMode] = useState<'peer' | 'department'>('peer');
   const [title, setTitle] = useState('');
@@ -143,7 +141,7 @@ export default function CreateDirectiveModal({ open, onOpenChange }: CreateDirec
                 className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
               >
                 <option value="">Choose a peer…</option>
-                {leadershipPeers.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+                {(assignees ?? []).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
               </select>
             </div>
           ) : (

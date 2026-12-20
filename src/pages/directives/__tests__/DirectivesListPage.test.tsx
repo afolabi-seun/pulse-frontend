@@ -9,12 +9,12 @@ vi.mock('../../../hooks/useAuth', () => ({ useAuth: () => mockUseAuth() }));
 
 const mockUseDirectiveList = vi.hoisted(() => vi.fn());
 vi.mock('../../../api/directives', () => ({
+  useDirectiveAssignees: () => ({ data: [] }),
   useDirectiveList: () => mockUseDirectiveList(),
   useCreateDirective: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useAssignDirectiveToDepartments: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('../../../api/departments', () => ({ useDepartmentList: () => ({ data: [] }) }));
-vi.mock('../../../api/engineers', () => ({ useEngineerList: () => ({ data: [] }) }));
 
 function directive(overrides: Partial<DirectiveDto> = {}): DirectiveDto {
   return {

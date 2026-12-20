@@ -12,13 +12,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { DashboardSkeleton } from '@/components/ui/skeleton';
 import ErrorState from '../../components/ui/ErrorState';
 import { useConfirm } from '@/components/ui/confirm-dialog';
-import { useEngineerList } from '../../api/engineers';
 import { useDepartmentList } from '../../api/departments';
 import { useSearch } from '../../api/search';
 import {
   useDirective, useAcceptDirective, useRequestDirectiveClarification, useAnswerDirectiveClarification,
   useMarkDirectiveInProgress, useMarkDirectiveDone, useReopenDirective, useEditDirective,
-  useReassignDirective, useCancelDirective, useLinkTaskToThisDirective, useUnlinkTaskFromThisDirective,
+  useReassignDirective, useDirectiveAssignees, useCancelDirective, useLinkTaskToThisDirective, useUnlinkTaskFromThisDirective,
 } from '../../api/directives';
 import type { DirectivePriority, DirectiveStatus } from '../../types/api';
 import { formatDate, formatDateTime } from '../../lib/dates';
@@ -46,7 +45,7 @@ export default function DirectiveDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { confirm, dialog } = useConfirm();
   const { data, isLoading, error, refetch } = useDirective(id);
-  const { data: engineers } = useEngineerList(!!data);
+  const { data: assignees } = useDirectiveAssignees(!!data?.actions.canReassign);
   const { data: departments } = useDepartmentList(!!data);
 
   const [panel, setPanel] = useState<Panel>(null);
@@ -79,7 +78,6 @@ export default function DirectiveDetailPage() {
   if (error || !data) return <div className="max-w-4xl"><ErrorState error={error} onRetry={refetch} /></div>;
 
   const { directive: d, history, progress, linkedTasks, actions } = data;
-  const leadershipPeers = (engineers ?? []).filter((e) => e.role === 'leadership' || e.role === 'operating_executive');
 
   function openEdit() {
     setEditTitle(d.title);
@@ -261,7 +259,7 @@ export default function DirectiveDetailPage() {
           <select value={reassignTarget} onChange={(e) => setReassignTarget(e.target.value)} className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm">
             <option value="">Choose…</option>
             {reassignMode === 'peer'
-              ? leadershipPeers.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)
+              ? (assignees ?? []).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)
               : (departments ?? []).filter((dep) => dep.isActive).map((dep) => <option key={dep.id} value={dep.id}>{dep.name}{!dep.headId ? ' (no head)' : ''}</option>)}
           </select>
           <div className="flex justify-end gap-2">

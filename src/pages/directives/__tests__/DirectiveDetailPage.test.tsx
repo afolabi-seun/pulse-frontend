@@ -6,13 +6,13 @@ import DirectiveDetailPage from '../DirectiveDetailPage';
 import { renderWithProviders } from '../../../test/renderWithProviders';
 import type { DirectiveDetailDto } from '../../../types/api';
 
-vi.mock('../../../api/engineers', () => ({ useEngineerList: () => ({ data: [] }) }));
 vi.mock('../../../api/departments', () => ({ useDepartmentList: () => ({ data: [] }) }));
 vi.mock('../../../api/search', () => ({ useSearch: () => ({ data: undefined }) }));
 
 const mockUseDirective = vi.hoisted(() => vi.fn());
 const mockAccept = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock('../../../api/directives', () => ({
+  useDirectiveAssignees: () => ({ data: [] }),
   useDirective: () => mockUseDirective(),
   useAcceptDirective: () => ({ mutateAsync: mockAccept, isPending: false }),
   useRequestDirectiveClarification: () => ({ mutateAsync: vi.fn(), isPending: false }),
