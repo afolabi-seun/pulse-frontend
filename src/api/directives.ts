@@ -23,6 +23,15 @@ export function useDirectiveList(filters: ListDirectivesFilters) {
   });
 }
 
+/** Who a directive can be assigned to as a person. Only for people who may create directives. */
+export function useDirectiveAssignees(enabled: boolean) {
+  return useQuery({
+    queryKey: [...directiveKeys.all(), 'assignees'],
+    queryFn: () => client.get<{ id: string; name: string }[]>('/directives/assignees').then((r) => r.data),
+    enabled,
+  });
+}
+
 export function useDirective(id: string | undefined) {
   return useQuery({
     queryKey: directiveKeys.detail(id ?? ''),

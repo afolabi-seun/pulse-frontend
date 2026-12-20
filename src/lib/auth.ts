@@ -85,6 +85,7 @@ export type Capability =
   | 'personal-task-creator'      // CapabilityRegistry.PersonalTaskCreator — hr + accountant: private to-do tasks in a project of their own
   | 'head-of-pmo-only'           // CapabilityRegistry.HeadOfPmoOnly — gates the Departments screen
   | 'directives-access'          // CapabilityRegistry.DirectivesAccess — leadership + operating_executive
+  | 'directives-assign-departments' // CapabilityRegistry.DirectivesAssignDepartments — operating_executive
   | 'roles-access'               // CapabilityRegistry.RolesAccess — who sees the Roles screen
   | 'approvals-access'           // CapabilityRegistry.ApprovalsAccess — who sees the Approvals screen
   | 'time-entry-submitter';      // CapabilityRegistry.TimeEntrySubmitter — every role except PMO (head_of_pmo/project_manager) and executive
