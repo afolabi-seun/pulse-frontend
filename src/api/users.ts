@@ -74,6 +74,15 @@ export function useUpdateUser(id: string) {
   });
 }
 
+/** The roles the caller may give this user; empty when they may give none. */
+export function useAssignableRoles(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['users', id, 'assignable-roles'],
+    queryFn: () => client.get<Role[]>(`/users/${id}/assignable-roles`).then((r) => r.data),
+    enabled,
+  });
+}
+
 /** The caller's own role requests for this user that are still waiting for approval. */
 export function useMyRoleRequests(id: string, enabled: boolean) {
   return useQuery({
