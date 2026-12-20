@@ -74,6 +74,15 @@ export function useUpdateUser(id: string) {
   });
 }
 
+/** Whether the caller may edit, deactivate or re-invite this user. */
+export function useCanManageUser(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['users', id, 'can-manage'],
+    queryFn: () => client.get<boolean>(`/users/${id}/can-manage`).then((r) => r.data),
+    enabled,
+  });
+}
+
 /** The roles the caller may give this user; empty when they may give none. */
 export function useAssignableRoles(id: string, enabled: boolean) {
   return useQuery({
