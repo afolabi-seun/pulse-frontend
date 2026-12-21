@@ -15,6 +15,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ThresholdsDto, PointScaleEntryDto, PriorityScaleEntryDto, DepartmentThresholdDto } from '../../types/api';
+import { SearchableSelect } from '@/components/ui/searchable-select';
 
 type NumericThresholdKey = Exclude<keyof ThresholdsDto, 'pointScale' | 'priorityScale'>;
 type FieldMeta = { key: NumericThresholdKey; label: string; description: string; step: string };
@@ -446,14 +447,14 @@ function DepartmentThresholdsCard({ readOnly }: { readOnly: boolean }) {
 
         {!readOnly && addableDepartments.length > 0 && (
           <div className="mt-3 flex items-center gap-2">
-            <select
+            <SearchableSelect
+              className="w-64"
               value={newDept}
-              onChange={(e) => setNewDept(e.target.value)}
-              className="h-8 rounded-md border border-input bg-background px-2 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
-            >
-              <option value="">Add department override…</option>
-              {addableDepartments.map((d) => <option key={d} value={d}>{d}</option>)}
-            </select>
+              onChange={setNewDept}
+              placeholder="Add department override…"
+              emptyLabel="No matching departments"
+              options={addableDepartments.map((d) => ({ value: d, label: d }))}
+            />
             <Button size="sm" variant="secondary" onClick={addOverride} disabled={!newDept} loading={upsert.isPending}>
               <Plus className="mr-1 h-3.5 w-3.5" />
               Add

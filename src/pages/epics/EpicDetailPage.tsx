@@ -25,6 +25,7 @@ import { RichTextEditor } from '@/components/ui/rich-text-editor';
 import { RichTextContent } from '@/components/ui/rich-text-content';
 import { cn } from '@/lib/utils';
 import { daysLate } from '../../lib/dates';
+import { SearchableSelect } from '@/components/ui/searchable-select';
 
 const STATUS_VARIANT: Record<TaskStatus, 'green' | 'red' | 'gray' | 'yellow'> = {
   backlog: 'gray', active: 'green', blocked: 'red', inQa: 'gray', done: 'gray', paused: 'yellow',
@@ -233,20 +234,16 @@ export default function EpicDetailPage() {
 
               {isProductPm && !epic.sprintId && (
                 <div className="mt-2 flex items-center gap-2">
-                  <select
+                  <SearchableSelect
+                    className="flex-1"
                     value={selectedSprintId}
-                    onChange={(e) => setSelectedSprintId(e.target.value)}
-                    className="h-8 flex-1 rounded-md border border-input bg-background px-2 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                  >
-                    <option value="">Select a sprint…</option>
-                    {(sprints ?? [])
+                    onChange={setSelectedSprintId}
+                    placeholder="Select a sprint…"
+                    emptyLabel="No matching sprints"
+                    options={(sprints ?? [])
                       .filter((s) => s.status === 'Planning' || s.status === 'Active')
-                      .map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name} ({s.status})
-                        </option>
-                      ))}
-                  </select>
+                      .map((s) => ({ value: s.id, label: `${s.name} (${s.status})` }))}
+                  />
                   <Button size="sm" onClick={onAssignSprint} disabled={!selectedSprintId} loading={updateEpic.isPending}>
                     Assign
                   </Button>

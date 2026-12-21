@@ -16,6 +16,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDate, formatDateTime } from '../../lib/dates';
 import { useReportingBaseline, useSetReportingBaseline } from '../../api/reports';
+import { SearchableSelect } from '@/components/ui/searchable-select';
 
 const DEFAULT_REASON = 'Pilot clean-up: tasks created before the baseline were archived so reporting starts fresh.';
 
@@ -141,11 +142,15 @@ export default function TaskArchivePage() {
           </label>
           <label className="space-y-1 text-xs font-medium">
             Project
-            <select id="archive-project" className={`${inputClass} block w-full`} value={projectId}
-              onChange={(e) => { setProjectId(e.target.value); setPreview(null); }}>
-              <option value="">Whole system</option>
-              {(projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
+            <SearchableSelect
+              id="archive-project"
+              className="w-full"
+              value={projectId}
+              onChange={(v) => { setProjectId(v); setPreview(null); }}
+              placeholder="Search projects…"
+              emptyLabel="No matching projects"
+              options={[{ value: '', label: 'Whole system' }, ...(projects ?? []).map((p) => ({ value: p.id, label: p.name }))]}
+            />
           </label>
         </div>
 
@@ -235,11 +240,16 @@ export default function TaskArchivePage() {
       <Card className="space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">Archived tasks{archived.data ? ` (${archived.data.total})` : ''}</h2>
-          <select id="archived-project-filter" aria-label="Filter archived tasks by project" className={inputClass} value={listProject}
-            onChange={(e) => { setListProject(e.target.value); setPage(1); }}>
-            <option value="">All projects</option>
-            {(projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
+          <SearchableSelect
+            id="archived-project-filter"
+            ariaLabel="Filter archived tasks by project"
+            className="w-56"
+            value={listProject}
+            onChange={(v) => { setListProject(v); setPage(1); }}
+            placeholder="Search projects…"
+            emptyLabel="No matching projects"
+            options={[{ value: '', label: 'All projects' }, ...(projects ?? []).map((p) => ({ value: p.id, label: p.name }))]}
+          />
         </div>
 
         {archived.data && archived.data.items.length === 0 ? (

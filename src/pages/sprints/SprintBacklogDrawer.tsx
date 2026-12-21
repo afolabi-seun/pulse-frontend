@@ -12,6 +12,7 @@ import { useEngineerList } from '../../api/engineers';
 import { formatDate } from '../../lib/dates';
 import { formatPtsDays } from '../../lib/points';
 import type { TaskDto } from '../../types/api';
+import { SearchableSelect } from '@/components/ui/searchable-select';
 
 const TYPE_CLS: Record<string, string> = {
   feature: 'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400',
@@ -143,15 +144,14 @@ export default function SprintBacklogDrawer({ open, onClose, sprintId, teamId }:
         {/* Filters */}
         <div className="flex gap-3 border-b border-border px-6 py-3">
           {projects.length > 1 && (
-            <select
+            <SearchableSelect
+              className="w-56"
               value={selectedProjectId}
-              onChange={(e) => { setSelectedProjectId(e.target.value); setSelected(new Set()); }}
-              className="rounded-md border border-input bg-background px-2.5 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-            >
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
+              onChange={(v) => { if (v) { setSelectedProjectId(v); setSelected(new Set()); } }}
+              placeholder="Search projects…"
+              emptyLabel="No matching projects"
+              options={projects.map((p) => ({ value: p.id, label: p.name }))}
+            />
           )}
           <div className="relative flex-1">
             <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground pointer-events-none" />
