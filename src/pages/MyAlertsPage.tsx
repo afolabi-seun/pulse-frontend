@@ -22,7 +22,6 @@ import { EmptyState } from '@/components/ui/empty-state';
 import ErrorState from '../components/ui/ErrorState';
 import type { AlertMetric, AlertScopeType, AlertComparator, AlertRuleDto } from '../types/api';
 
-const SELECT_CLS = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring';
 
 const METRICS: { value: AlertMetric; label: string; scopeType: AlertScopeType; unit: string }[] = [
   { value: 'blockerCount',             label: 'Blocker count',                            scopeType: 'team',    unit: 'blockers' },
@@ -144,10 +143,21 @@ export default function MyAlertsPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label>Watch</Label>
-                <select {...register('scopeType')} className={SELECT_CLS}>
-                  <option value="team">A team</option>
-                  <option value="project">A project</option>
-                </select>
+                <Controller
+                  control={control}
+                  name="scopeType"
+                  render={({ field }) => (
+                    <SearchableSelect
+                      className="w-full"
+                      value={String(field.value ?? '')}
+                      onChange={field.onChange}
+                      options={[
+                        { value: 'team', label: 'A team' },
+                        { value: 'project', label: 'A project' },
+                      ]}
+                    />
+                  )}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label>{scopeType === 'team' ? 'Team' : 'Project'} <span className="text-destructive">*</span></Label>
@@ -176,18 +186,38 @@ export default function MyAlertsPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label>Metric</Label>
-                <select {...register('metric')} className={SELECT_CLS}>
-                  {metricOptions.map((m) => (
-                    <option key={m.value} value={m.value}>{m.label}</option>
-                  ))}
-                </select>
+                <Controller
+                  control={control}
+                  name="metric"
+                  render={({ field }) => (
+                    <SearchableSelect
+                      className="w-full"
+                      value={String(field.value ?? '')}
+                      onChange={field.onChange}
+                      options={[
+                        ...metricOptions.map((m) => ({ value: m.value, label: m.label })),
+                      ]}
+                    />
+                  )}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label>Condition</Label>
-                <select {...register('comparator')} className={SELECT_CLS}>
-                  <option value="greaterThan">Goes above</option>
-                  <option value="lessThan">Drops below</option>
-                </select>
+                <Controller
+                  control={control}
+                  name="comparator"
+                  render={({ field }) => (
+                    <SearchableSelect
+                      className="w-full"
+                      value={String(field.value ?? '')}
+                      onChange={field.onChange}
+                      options={[
+                        { value: 'greaterThan', label: 'Goes above' },
+                        { value: 'lessThan', label: 'Drops below' },
+                      ]}
+                    />
+                  )}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label>Threshold <span className="text-destructive">*</span></Label>

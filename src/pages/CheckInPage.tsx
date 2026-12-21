@@ -196,7 +196,7 @@ export default function CheckInPage() {
               <Controller
                 name="projectId"
                 control={control}
-                // A plain <select> with no matching option defaults to its first <option> in the
+                // A plain select element with no matching option defaults to its first <option> in the
                 // DOM — when "General" is excluded (hasNullCheckIn) that was silently the first
                 // available project, not empty. Matched explicitly here since a controlled
                 // SearchableSelect has no such implicit fallback.

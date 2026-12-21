@@ -239,9 +239,17 @@ export default function DirectiveDetailPage() {
             <div><Label htmlFor="edit-due">Due date</Label><Input id="edit-due" type="date" value={editDueDate} onChange={(e) => setEditDueDate(e.target.value)} /></div>
             <div>
               <Label htmlFor="edit-priority">Priority</Label>
-              <select id="edit-priority" value={editPriority} onChange={(e) => setEditPriority(e.target.value as DirectivePriority)} className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm">
-                <option value="Low">Low</option><option value="Medium">Medium</option><option value="High">High</option>
-              </select>
+              <SearchableSelect
+                id="edit-priority"
+                className="w-full"
+                value={editPriority}
+                onChange={(v) => setEditPriority(v as DirectivePriority)}
+                options={[
+                  { value: 'Low', label: 'Low' },
+                  { value: 'Medium', label: 'Medium' },
+                  { value: 'High', label: 'High' },
+                ]}
+              />
             </div>
           </div>
           <div className="flex justify-end gap-2">

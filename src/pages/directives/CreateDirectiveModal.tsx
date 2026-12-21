@@ -121,14 +121,15 @@ export default function CreateDirectiveModal({ open, onOpenChange }: CreateDirec
             </div>
             <div>
               <Label htmlFor="directive-priority">Priority</Label>
-              <select
+              <SearchableSelect
                 id="directive-priority"
+                className="w-full"
                 value={priority}
-                onChange={(e) => setPriority(e.target.value as DirectivePriority)}
-                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
-              >
-                {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
-              </select>
+                onChange={(v) => setPriority(v as DirectivePriority)}
+                options={[
+                  ...PRIORITIES.map((p) => ({ value: p, label: p })),
+                ]}
+              />
             </div>
           </div>
 

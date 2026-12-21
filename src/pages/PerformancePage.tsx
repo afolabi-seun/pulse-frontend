@@ -53,13 +53,14 @@ function pct(value: number | null): string {
 
 function DaysSelect({ days, onChange }: { days: number; onChange: (d: number) => void }) {
   return (
-    <select
-      value={days}
-      onChange={(e) => onChange(Number(e.target.value))}
-      className="rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm"
-    >
-      {DAY_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
+    <SearchableSelect
+      className="w-44"
+      value={String(days)}
+      onChange={(v) => onChange(Number(v))}
+      options={[
+        ...DAY_OPTIONS.map((o) => ({ value: String(o.value), label: o.label })),
+      ]}
+    />
   );
 }
 
