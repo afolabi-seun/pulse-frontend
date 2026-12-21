@@ -261,11 +261,21 @@ export default function TaskCreatePage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label>Type</Label>
-                <select {...register('type')} className={SELECT_CLS} defaultValue={meta?.taskTypes[0]?.value ?? 'feature'}>
-                  {(meta?.taskTypes ?? []).map((t) => (
-                    <option key={t.value} value={t.value}>{t.label}</option>
-                  ))}
-                </select>
+                <Controller
+                  control={control}
+                  name="type"
+                  defaultValue={meta?.taskTypes[0]?.value ?? 'feature'}
+                  render={({ field }) => (
+                    <SearchableSelect
+                      className="w-full"
+                      value={String(field.value ?? '')}
+                      onChange={field.onChange}
+                      options={[
+                        ...(meta?.taskTypes ?? []).map((t) => ({ value: t.value, label: t.label })),
+                      ]}
+                    />
+                  )}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label>Assignee</Label>
@@ -340,17 +350,24 @@ export default function TaskCreatePage() {
                 Priority
                 <PriorityScaleGuide scale={meta?.priorityScale ?? []} />
               </Label>
-              <select {...register('priority')} className={SELECT_CLS} defaultValue="">
-                <option value="">Not set</option>
-                {[1, 2, 3, 4, 5].map((v) => {
-                  const entry = meta?.priorityScale?.find((e) => e.value === v);
-                  return (
-                    <option key={v} value={v}>
-                      P{v}{entry ? ` — ${entry.label}` : ''}
-                    </option>
-                  );
-                })}
-              </select>
+              <Controller
+                control={control}
+                name="priority"
+                render={({ field }) => (
+                  <SearchableSelect
+                    className="w-full"
+                    value={String(field.value ?? '')}
+                    onChange={field.onChange}
+                    options={[
+                      { value: '', label: 'Not set' },
+                      ...[1, 2, 3, 4, 5].map((v) => {
+                        const entry = meta?.priorityScale?.find((e) => e.value === v);
+                        return { value: String(v), label: `P${v}${entry ? ` — ${entry.label}` : ''}` };
+                      }),
+                    ]}
+                  />
+                )}
+              />
             </div>
           </div>
 

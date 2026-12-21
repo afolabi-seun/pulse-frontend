@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckSquare, Layers, Search, X, ChevronUp, ChevronDown, ChevronsUpDown, FolderOpen, UserRound, CalendarDays } from 'lucide-react';
-import { FilterBar, FILTER_SELECT } from '../../components/ui/FilterBar';
+import { FilterBar } from '../../components/ui/FilterBar';
 import BaselineNote from '../../components/reports/BaselineNote';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { Pagination } from '../../components/ui/Pagination';
@@ -348,21 +348,27 @@ export default function TaskListPage() {
         )}
         <FilterBar.Divider />
         <FilterBar.Item label="Status">
-          <select className={FILTER_SELECT} value={status} onChange={(e) => setFilter('status', e.target.value)}>
-            <option value="">All</option>
-            {(meta?.taskStatuses ?? []).map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
-            ))}
-          </select>
+          <SearchableSelect
+            className="w-44"
+            value={status}
+            onChange={(v) => setFilter('status', v)}
+            options={[
+              { value: '', label: 'All' },
+              ...(meta?.taskStatuses ?? []).map((t) => ({ value: t.value, label: t.label })),
+            ]}
+          />
         </FilterBar.Item>
         <FilterBar.Divider />
         <FilterBar.Item label="Type">
-          <select className={FILTER_SELECT} value={taskType} onChange={(e) => setFilter('taskType', e.target.value)}>
-            <option value="">All</option>
-            {(meta?.taskTypes ?? []).map((t) => (
-              <option key={t.value} value={t.value}>{t.label}</option>
-            ))}
-          </select>
+          <SearchableSelect
+            className="w-44"
+            value={taskType}
+            onChange={(v) => setFilter('taskType', v)}
+            options={[
+              { value: '', label: 'All' },
+              ...(meta?.taskTypes ?? []).map((t) => ({ value: t.value, label: t.label })),
+            ]}
+          />
         </FilterBar.Item>
         <FilterBar.Divider />
         <FilterBar.Item label="Discipline">

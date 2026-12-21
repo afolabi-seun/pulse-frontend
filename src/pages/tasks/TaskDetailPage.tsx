@@ -42,7 +42,6 @@ import { useTaskTimeSummary } from '../../api/timeEntries';
 import type { TaskDto, ThresholdsDto, PreviewAssignResult, PointScaleEntryDto, EngineerDto } from '../../types/api';
 import { STATUS_VARIANT, STATUS_LABEL, SEVERITY_COLORS, backlogExitHint } from '../../lib/taskStatus';
 
-const SELECT_CLS = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring';
 
 const DISCIPLINES = [
   { value: 'frontend',  label: 'Frontend' },
@@ -455,13 +454,14 @@ function PlanningPokerPanel({ taskId, canLead, currentUserId, hasDueDate, isAssi
           {(canLead || isAssignee) && !isPending && estimation?.isRevealed && (
             <div className={cn('flex flex-wrap items-center gap-2', !canLead && 'pt-1 border-t border-border')}>
               <div className="flex items-center gap-2">
-                <select
-                  value={acceptPoints ?? suggestedAccept ?? ''}
-                  onChange={(e) => setAcceptPoints(Number(e.target.value))}
-                  className="h-8 rounded-md border border-input bg-background px-2 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                >
-                  {scale.map((p) => <option key={p} value={p}>{p} pts</option>)}
-                </select>
+                <SearchableSelect
+                  className="w-28"
+                  value={String(acceptPoints ?? suggestedAccept ?? '')}
+                  onChange={(v) => setAcceptPoints(Number(v))}
+                  options={[
+                    ...scale.map((p) => ({ value: String(p), label: `${p} pts` })),
+                  ]}
+                />
                 <Button
                   size="sm"
                   disabled={!hasDueDate}
@@ -1615,11 +1615,23 @@ export default function TaskDetailPage() {
               {originalTask?.requiresFrontendHandoff && (
                 <div className="space-y-1.5">
                   <Label htmlFor="qa-reject-stage">Which side is this?</Label>
-                  <select id="qa-reject-stage" className={SELECT_CLS} {...rejectQaForm.register('targetStage')}>
-                    <option value="">Not sure</option>
-                    <option value="frontend">Frontend issue</option>
-                    <option value="backend">Backend issue</option>
-                  </select>
+                  <Controller
+                    control={rejectQaForm.control}
+                    name="targetStage"
+                    render={({ field }) => (
+                      <SearchableSelect
+                        id="qa-reject-stage"
+                        className="w-full"
+                        value={String(field.value ?? '')}
+                        onChange={field.onChange}
+                        options={[
+                          { value: '', label: 'Not sure' },
+                          { value: 'frontend', label: 'Frontend issue' },
+                          { value: 'backend', label: 'Backend issue' },
+                        ]}
+                      />
+                    )}
+                  />
                   <p className="text-xs text-muted-foreground">
                     {originalTask.currentStage === 'frontend'
                       ? 'Flagging "Backend issue" automatically hands the task back to the backend engineer on confirm.'
@@ -1709,17 +1721,24 @@ export default function TaskDetailPage() {
                     Priority
                     <PriorityScaleGuide scale={meta?.priorityScale ?? []} />
                   </Label>
-                  <select {...groomForm.register('priority')} className={SELECT_CLS}>
-                    <option value="">Not set</option>
-                    {[1, 2, 3, 4, 5].map((v) => {
-                      const entry = meta?.priorityScale?.find((e) => e.value === v);
-                      return (
-                        <option key={v} value={v}>
-                          P{v}{entry ? ` — ${entry.label}` : ''}
-                        </option>
-                      );
-                    })}
-                  </select>
+                  <Controller
+                    control={groomForm.control}
+                    name="priority"
+                    render={({ field }) => (
+                      <SearchableSelect
+                        className="w-full"
+                        value={String(field.value ?? '')}
+                        onChange={field.onChange}
+                        options={[
+                          { value: '', label: 'Not set' },
+                          ...[1, 2, 3, 4, 5].map((v) => {
+                            const entry = meta?.priorityScale?.find((e) => e.value === v);
+                            return { value: String(v), label: `P${v}${entry ? ` — ${entry.label}` : ''}` };
+                          }),
+                        ]}
+                      />
+                    )}
+                  />
                 </div>
               </div>
               <div className="flex gap-2">
@@ -2034,22 +2053,42 @@ export default function TaskDetailPage() {
                   <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Assignment</p>
                   <div className="space-y-1.5">
                     <Label>Type</Label>
-                    <select {...editForm.register('type')} className={SELECT_CLS}>
-                      {(meta?.taskTypes ?? []).map((t) => (
-                        <option key={t.value} value={t.value}>{t.label}</option>
-                      ))}
-                    </select>
+                    <Controller
+                      control={editForm.control}
+                      name="type"
+                      render={({ field }) => (
+                        <SearchableSelect
+                          className="w-full"
+                          value={String(field.value ?? '')}
+                          onChange={field.onChange}
+                          options={[
+                            ...(meta?.taskTypes ?? []).map((t) => ({ value: t.value, label: t.label })),
+                          ]}
+                        />
+                      )}
+                    />
                   </div>
                   {editForm.watch('type') === 'bug' && (
                     <div className="space-y-1.5">
                       <Label>Severity</Label>
-                      <select {...editForm.register('severity')} className={SELECT_CLS}>
-                        <option value="">No severity</option>
-                        <option value="Low">Low</option>
-                        <option value="Medium">Medium</option>
-                        <option value="High">High</option>
-                        <option value="Critical">Critical</option>
-                      </select>
+                      <Controller
+                        control={editForm.control}
+                        name="severity"
+                        render={({ field }) => (
+                          <SearchableSelect
+                            className="w-full"
+                            value={String(field.value ?? '')}
+                            onChange={field.onChange}
+                            options={[
+                              { value: '', label: 'No severity' },
+                              { value: 'Low', label: 'Low' },
+                              { value: 'Medium', label: 'Medium' },
+                              { value: 'High', label: 'High' },
+                              { value: 'Critical', label: 'Critical' },
+                            ]}
+                          />
+                        )}
+                      />
                     </div>
                   )}
                   {!task.parentTaskId && canEdit && (
@@ -2206,17 +2245,24 @@ export default function TaskDetailPage() {
                         Priority
                         <PriorityScaleGuide scale={meta?.priorityScale ?? []} />
                       </Label>
-                      <select {...editForm.register('priority')} className={SELECT_CLS}>
-                        <option value="">Not set</option>
-                        {[1, 2, 3, 4, 5].map((v) => {
-                          const entry = meta?.priorityScale?.find((e) => e.value === v);
-                          return (
-                            <option key={v} value={v}>
-                              P{v}{entry ? ` — ${entry.label}` : ''}
-                            </option>
-                          );
-                        })}
-                      </select>
+                      <Controller
+                        control={editForm.control}
+                        name="priority"
+                        render={({ field }) => (
+                          <SearchableSelect
+                            className="w-full"
+                            value={String(field.value ?? '')}
+                            onChange={field.onChange}
+                            options={[
+                              { value: '', label: 'Not set' },
+                              ...[1, 2, 3, 4, 5].map((v) => {
+                                const entry = meta?.priorityScale?.find((e) => e.value === v);
+                                return { value: String(v), label: `P${v}${entry ? ` — ${entry.label}` : ''}` };
+                              }),
+                            ]}
+                          />
+                        )}
+                      />
                     </div>
                   </div>
                   {pointsChangeNeedsReasonInEdit && (
