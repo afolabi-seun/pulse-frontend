@@ -17,6 +17,7 @@ import { useDepartmentList } from '../../api/departments';
 import type { DirectiveDto, DirectiveStatus } from '../../types/api';
 import { formatDate } from '../../lib/dates';
 import CreateDirectiveModal from './CreateDirectiveModal';
+import { SearchableSelect } from '@/components/ui/searchable-select';
 
 const STATUSES: DirectiveStatus[] = ['Assigned', 'Accepted', 'NeedsClarification', 'InProgress', 'Done', 'Cancelled'];
 
@@ -85,10 +86,14 @@ export default function DirectivesListPage() {
           <>
             <FilterBar.Divider />
             <FilterBar.Item label="Department">
-              <select value={filters.departmentId} onChange={(e) => setFilter('departmentId', e.target.value)} className={FILTER_SELECT}>
-                <option value="">All</option>
-                {(departments ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-              </select>
+              <SearchableSelect
+                className="w-44 [&_input]:h-8 [&_input]:text-xs"
+                value={filters.departmentId}
+                onChange={(v) => setFilter('departmentId', v)}
+                placeholder="All"
+                emptyLabel="No matching departments"
+                options={[{ value: '', label: 'All' }, ...(departments ?? []).map((d) => ({ value: d.id, label: d.name }))]}
+              />
             </FilterBar.Item>
           </>
         )}

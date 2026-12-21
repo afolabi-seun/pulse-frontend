@@ -16,10 +16,12 @@ interface SearchableSelectProps {
   emptyLabel?: string;
   className?: string;
   disabled?: boolean;
+  id?: string;
+  ariaLabel?: string;
 }
 
 export function SearchableSelect({
-  value, onChange, options, placeholder = 'Search…', emptyLabel = 'No matches', className, disabled = false,
+  value, onChange, options, placeholder = 'Search…', emptyLabel = 'No matches', className, disabled = false, id, ariaLabel,
 }: SearchableSelectProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -80,6 +82,8 @@ export function SearchableSelect({
       <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
       <input
         type="text"
+        id={id}
+        aria-label={ariaLabel}
         value={open ? query : (selected?.label ?? '')}
         placeholder={placeholder}
         disabled={disabled}
