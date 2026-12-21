@@ -612,16 +612,14 @@ function PrApprovalPanel({ taskId, task, canAct }: { taskId: string; task: TaskD
                 <Button size="sm" variant="ghost" onClick={() => setShowReassign(true)}>Reassign approver</Button>
               ) : (
                 <div className="flex flex-1 flex-wrap items-center gap-2">
-                  <select
+                  <SearchableSelect
+                    className="w-56"
                     value={reassignTo}
-                    onChange={(e) => setReassignTo(e.target.value)}
-                    className="h-8 rounded-md border border-input bg-background px-2 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                  >
-                    <option value="">Select an approver…</option>
-                    {approverCandidates?.filter((e) => e.isActive).map((e) => (
-                      <option key={e.id} value={e.id}>{e.name}</option>
-                    ))}
-                  </select>
+                    onChange={setReassignTo}
+                    placeholder="Select an approver…"
+                    emptyLabel="No matching people"
+                    options={(approverCandidates ?? []).filter((e) => e.isActive).map((e) => ({ value: e.id, label: e.name }))}
+                  />
                   <Button
                     size="sm"
                     disabled={!reassignTo}
@@ -2176,12 +2174,22 @@ export default function TaskDetailPage() {
                   )}
                   <div className="space-y-1.5">
                     <Label>Sprint</Label>
-                    <select {...editForm.register('sprintId')} className={SELECT_CLS}>
-                      <option value="">No sprint</option>
-                      {sprints?.filter((s) => s.status !== 'Completed' && s.projectId === task.projectId).map((s) => (
-                        <option key={s.id} value={s.id}>{s.name}</option>
-                      ))}
-                    </select>
+                    <Controller
+                      name="sprintId"
+                      control={editForm.control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          value={field.value ?? ''}
+                          onChange={field.onChange}
+                          placeholder="No sprint"
+                          emptyLabel="No matching sprints"
+                          options={[
+                            { value: '', label: 'No sprint' },
+                            ...(sprints ?? []).filter((s) => s.status !== 'Completed' && s.projectId === task.projectId).map((s) => ({ value: s.id, label: s.name })),
+                          ]}
+                        />
+                      )}
+                    />
                   </div>
                   <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Scheduling</p>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

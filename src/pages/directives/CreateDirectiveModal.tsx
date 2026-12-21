@@ -9,6 +9,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useDepartmentList } from '../../api/departments';
 import { useCreateDirective, useAssignDirectiveToDepartments, useDirectiveAssignees } from '../../api/directives';
 import type { DirectivePriority } from '../../types/api';
+import { SearchableSelect } from '@/components/ui/searchable-select';
 
 interface CreateDirectiveModalProps {
   open: boolean;
@@ -134,15 +135,15 @@ export default function CreateDirectiveModal({ open, onOpenChange }: CreateDirec
           {mode === 'peer' ? (
             <div>
               <Label htmlFor="directive-assignee">Assign to</Label>
-              <select
+              <SearchableSelect
                 id="directive-assignee"
+                className="w-full [&_input]:h-9 [&_input]:text-sm"
                 value={assigneeId}
-                onChange={(e) => setAssigneeId(e.target.value)}
-                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
-              >
-                <option value="">Choose a peer…</option>
-                {(assignees ?? []).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-              </select>
+                onChange={setAssigneeId}
+                placeholder="Choose a peer…"
+                emptyLabel="No matching people"
+                options={(assignees ?? []).map((e) => ({ value: e.id, label: e.name }))}
+              />
             </div>
           ) : (
             <div>

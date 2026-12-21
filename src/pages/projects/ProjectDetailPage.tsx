@@ -845,17 +845,18 @@ export default function ProjectDetailPage() {
                   </button>
                 ))}
               </div>
-              <select
+              <SearchableSelect
+                className="w-44"
                 value={epicSprintFilter}
-                onChange={(e) => setEpicSprintFilter(e.target.value)}
-                className="h-8 rounded-md border border-input bg-background px-2 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
-              >
-                <option value="all">All sprints</option>
-                <option value="backlog">Backlog only</option>
-                {(sprints ?? []).map((s) => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
-                ))}
-              </select>
+                onChange={setEpicSprintFilter}
+                placeholder="All sprints"
+                emptyLabel="No matching sprints"
+                options={[
+                  { value: 'all', label: 'All sprints' },
+                  { value: 'backlog', label: 'Backlog only' },
+                  ...(sprints ?? []).map((s) => ({ value: s.id, label: s.name })),
+                ]}
+              />
               {(epicStatusFilter !== 'all' || epicSprintFilter !== 'all') && (
                 <button
                   onClick={() => { setEpicStatusFilter('all'); setEpicSprintFilter('all'); }}
@@ -984,17 +985,18 @@ export default function ProjectDetailPage() {
                     Backlog only
                   </button>
                 ) : (
-                  <select
+                  <SearchableSelect
+                    className="w-44"
                     value={boardSprintId}
-                    onChange={(e) => setBoardSprintId(e.target.value)}
-                    className="h-8 rounded-md border border-input bg-background px-2 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                  >
-                    <option value="all">All sprints</option>
-                    <option value="backlog">No sprint</option>
-                    {(sprints ?? []).map((s) => (
-                      <option key={s.id} value={s.id}>{s.name}{s.status === 'Active' ? ' (active)' : ''}</option>
-                    ))}
-                  </select>
+                    onChange={setBoardSprintId}
+                    placeholder="All sprints"
+                    emptyLabel="No matching sprints"
+                    options={[
+                      { value: 'all', label: 'All sprints' },
+                      { value: 'backlog', label: 'No sprint' },
+                      ...(sprints ?? []).map((s) => ({ value: s.id, label: `${s.name}${s.status === 'Active' ? ' (active)' : ''}` })),
+                    ]}
+                  />
                 )}
                 <div className="flex rounded-md border border-border overflow-hidden text-xs">
                   {(['list', 'board'] as const).map((m) => (

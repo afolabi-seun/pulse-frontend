@@ -21,6 +21,7 @@ import {
 } from '../../api/directives';
 import type { DirectivePriority, DirectiveStatus } from '../../types/api';
 import { formatDate, formatDateTime } from '../../lib/dates';
+import { SearchableSelect } from '@/components/ui/searchable-select';
 
 function statusLabel(s: DirectiveStatus): string {
   switch (s) {
@@ -256,12 +257,16 @@ export default function DirectiveDetailPage() {
             <button type="button" onClick={() => { setReassignMode('peer'); setReassignTarget(''); }} className={`flex-1 rounded px-3 py-1.5 text-sm font-medium ${reassignMode === 'peer' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent'}`}>To a peer</button>
             <button type="button" onClick={() => { setReassignMode('department'); setReassignTarget(''); }} className={`flex-1 rounded px-3 py-1.5 text-sm font-medium ${reassignMode === 'department' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent'}`}>To a department</button>
           </div>
-          <select value={reassignTarget} onChange={(e) => setReassignTarget(e.target.value)} className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm">
-            <option value="">Choose…</option>
-            {reassignMode === 'peer'
-              ? (assignees ?? []).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)
-              : (departments ?? []).filter((dep) => dep.isActive).map((dep) => <option key={dep.id} value={dep.id}>{dep.name}{!dep.headId ? ' (no head)' : ''}</option>)}
-          </select>
+          <SearchableSelect
+            className="w-full [&_input]:h-9 [&_input]:text-sm"
+            value={reassignTarget}
+            onChange={setReassignTarget}
+            placeholder={reassignMode === 'peer' ? 'Search people…' : 'Search departments…'}
+            emptyLabel="No matches"
+            options={reassignMode === 'peer'
+              ? (assignees ?? []).map((e) => ({ value: e.id, label: e.name }))
+              : (departments ?? []).filter((dep) => dep.isActive).map((dep) => ({ value: dep.id, label: `${dep.name}${!dep.headId ? ' (no head)' : ''}` }))}
+          />
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="secondary" onClick={() => setPanel(null)}>Cancel</Button>
             <Button size="sm" loading={reassign.isPending} onClick={submitReassign}>Reassign</Button>

@@ -29,7 +29,6 @@ import { cn } from '@/lib/utils';
 import { formatDate, formatDateTime, todayIso } from '../../lib/dates';
 import type { Role, RoleMetaDto, UserDto } from '../../types/api';
 
-const SELECT_CLS = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring';
 const DRAWER_SELECT = 'h-8 w-full rounded-md border border-input bg-background px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50';
 
 const DISCIPLINES = [
@@ -257,15 +256,14 @@ function UserDetailDrawer({ user, onClose }: { user: UserDto; onClose: () => voi
                 {canEditRole && drawerRoleOptions.length > 0 && (
                   addingRole ? (
                     <div className="mt-2 space-y-1.5 rounded-md border border-dashed border-border p-2">
-                      <select
+                      <SearchableSelect
+                        className="w-full [&_input]:h-8 [&_input]:text-sm"
                         value={newRole}
-                        onChange={(e) => setNewRole(e.target.value)}
-                        className={DRAWER_SELECT}
-                      >
-                        <option value="">Select role…</option>
-                        {drawerRoleOptions
-                          .map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                      </select>
+                        onChange={setNewRole}
+                        placeholder="Select role…"
+                        emptyLabel="No matching roles"
+                        options={drawerRoleOptions.map((o) => ({ value: o.value, label: o.label }))}
+                      />
                       <input
                         type="date"
                         value={newRoleEndDate}
@@ -566,10 +564,14 @@ export default function UsersPage() {
         {showRoleFilter && (
           <>
             <FilterBar.Item label="Role">
-              <select value={role} onChange={(e) => setFilter('role', e.target.value)} className={FILTER_SELECT}>
-                <option value="">All roles</option>
-                {filterRoleOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              <SearchableSelect
+                className="w-44 [&_input]:h-8 [&_input]:text-xs"
+                value={role}
+                onChange={(v) => setFilter('role', v)}
+                placeholder="All roles"
+                emptyLabel="No matching roles"
+                options={[{ value: '', label: 'All roles' }, ...filterRoleOptions.map((o) => ({ value: o.value, label: o.label }))]}
+              />
             </FilterBar.Item>
             <FilterBar.Divider />
           </>
@@ -638,23 +640,20 @@ export default function UsersPage() {
             <div className="px-5 py-5">
               <div className="space-y-1.5">
                 <Label>Role <span className="text-destructive">*</span></Label>
-                <select {...register('role', { required: 'Role is required' })} className={SELECT_CLS}>
-                  <option value="">Select role</option>
-                  {createRoleOptions
-                    ? createRoleOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)
-                    : (() => {
-                        const groups = (meta?.roles ?? []).reduce<Record<string, RoleMetaDto[]>>((acc, r) => {
-                          (acc[r.group] ??= []).push(r);
-                          return acc;
-                        }, {});
-                        return Object.entries(groups).map(([group, roles]) => (
-                          <optgroup key={group} label={group}>
-                            {roles.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-                          </optgroup>
-                        ));
-                      })()
-                  }
-                </select>
+                <Controller
+                  name="role"
+                  control={control}
+                  rules={{ required: 'Role is required' }}
+                  render={({ field }) => (
+                    <SearchableSelect
+                      value={field.value ?? ''}
+                      onChange={field.onChange}
+                      placeholder="Search roles…"
+                      emptyLabel="No matching roles"
+                      options={(createRoleOptions ?? meta?.roles ?? []).map((o) => ({ value: o.value, label: o.label }))}
+                    />
+                  )}
+                />
                 {errors.role && <p className="text-xs text-destructive">{errors.role.message}</p>}
               </div>
             </div>
@@ -679,16 +678,21 @@ export default function UsersPage() {
               </div>
               <div className="space-y-1.5">
                 <Label>Team{!(isExecutiveRole || isHrRole || isAccountantRole) && <span className="text-destructive"> *</span>}</Label>
-                <select
-                  {...register('teamId', { required: (isExecutiveRole || isHrRole || isAccountantRole) ? false : 'Team is required.' })}
-                  className={SELECT_CLS}
-                  disabled={isExecutiveRole || isHrRole || isAccountantRole}
-                >
-                  <option value="">{(isExecutiveRole || isHrRole || isAccountantRole) ? 'Not applicable — this role has no team' : 'Select a team…'}</option>
-                  {teams?.filter((t) => t.isActive).map((t) => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
-                  ))}
-                </select>
+                <Controller
+                  name="teamId"
+                  control={control}
+                  rules={{ required: (isExecutiveRole || isHrRole || isAccountantRole) ? false : 'Team is required.' }}
+                  render={({ field }) => (
+                    <SearchableSelect
+                      value={field.value ?? ''}
+                      onChange={field.onChange}
+                      disabled={isExecutiveRole || isHrRole || isAccountantRole}
+                      placeholder={(isExecutiveRole || isHrRole || isAccountantRole) ? 'Not applicable — this role has no team' : 'Search teams…'}
+                      emptyLabel="No matching teams"
+                      options={(teams ?? []).filter((t) => t.isActive).map((t) => ({ value: t.id, label: t.name }))}
+                    />
+                  )}
+                />
                 {errors.teamId && <p className="text-xs text-destructive">{errors.teamId.message}</p>}
               </div>
               <div className="space-y-1.5">
