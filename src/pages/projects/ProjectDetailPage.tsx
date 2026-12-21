@@ -1157,13 +1157,21 @@ export default function ProjectDetailPage() {
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="wiki-category">Type</Label>
-                      <select
-                        id="wiki-category"
-                        {...wikiForm.register('category')}
-                        className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                      >
-                        {WIKI_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-                      </select>
+                      <Controller
+                        control={wikiForm.control}
+                        name="category"
+                        render={({ field }) => (
+                          <SearchableSelect
+                            id="wiki-category"
+                            className="w-full"
+                            value={String(field.value ?? '')}
+                            onChange={field.onChange}
+                            options={[
+                              ...WIKI_CATEGORIES.map((c) => ({ value: c.value, label: c.label })),
+                            ]}
+                          />
+                        )}
+                      />
                       <p className="text-[11px] leading-snug text-muted-foreground">{wikiCategory(wikiForm.watch('category')).hint}</p>
                     </div>
                   </div>

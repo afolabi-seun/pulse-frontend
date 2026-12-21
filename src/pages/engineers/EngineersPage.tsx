@@ -5,7 +5,7 @@ import { useTeamList } from '../../api/teams';
 import { useCurrentRole } from '../../hooks/useCurrentRole';
 import { useUrlFilters } from '../../hooks/useUrlFilters';
 import { useCursorPagination } from '../../hooks/useCursorPagination';
-import { FilterBar, FILTER_SELECT } from '../../components/ui/FilterBar';
+import { FilterBar } from '../../components/ui/FilterBar';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { Pagination } from '../../components/ui/Pagination';
 import PageHeader from '../../components/layout/PageHeader';
@@ -180,11 +180,16 @@ export default function EngineersPage() {
           </>
         )}
         <FilterBar.Item label="Status">
-          <select value={status} onChange={(e) => setStatusFilter(e.target.value)} className={FILTER_SELECT}>
-            <option value="">All</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
+          <SearchableSelect
+            className="w-44"
+            value={status}
+            onChange={(v) => setStatusFilter(v)}
+            options={[
+              { value: '', label: 'All' },
+              { value: 'active', label: 'Active' },
+              { value: 'inactive', label: 'Inactive' },
+            ]}
+          />
         </FilterBar.Item>
       </FilterBar>
 

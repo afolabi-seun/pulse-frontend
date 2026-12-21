@@ -8,7 +8,7 @@ import { useTeamList } from '../../api/teams';
 import { useEngineer } from '../../api/engineers';
 import { useMeta } from '../../api/meta';
 import { useAuth } from '../../hooks/useAuth';
-import { FilterBar, FILTER_SELECT } from '../../components/ui/FilterBar';
+import { FilterBar } from '../../components/ui/FilterBar';
 import { useCursorPagination } from '../../hooks/useCursorPagination';
 import { useUrlFilters } from '../../hooks/useUrlFilters';
 import { Pagination } from '../../components/ui/Pagination';
@@ -592,18 +592,28 @@ export default function UsersPage() {
           </>
         )}
         <FilterBar.Item label="Status">
-          <select value={isActive} onChange={(e) => setFilter('isActive', e.target.value)} className={FILTER_SELECT}>
-            <option value="">All</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
+          <SearchableSelect
+            className="w-44"
+            value={isActive}
+            onChange={(v) => setFilter('isActive', v)}
+            options={[
+              { value: '', label: 'All' },
+              { value: 'active', label: 'Active' },
+              { value: 'inactive', label: 'Inactive' },
+            ]}
+          />
         </FilterBar.Item>
         <FilterBar.Divider />
         <FilterBar.Item label="QA">
-          <select value={isQa} onChange={(e) => setFilter('isQa', e.target.value)} className={FILTER_SELECT}>
-            <option value="">All</option>
-            <option value="yes">QA engineers only</option>
-          </select>
+          <SearchableSelect
+            className="w-44"
+            value={isQa}
+            onChange={(v) => setFilter('isQa', v)}
+            options={[
+              { value: '', label: 'All' },
+              { value: 'yes', label: 'QA engineers only' },
+            ]}
+          />
         </FilterBar.Item>
       </FilterBar>
 

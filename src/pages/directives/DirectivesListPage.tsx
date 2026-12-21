@@ -4,7 +4,7 @@ import { Flag } from 'lucide-react';
 import PageHeader from '../../components/layout/PageHeader';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
-import { FilterBar, FILTER_SELECT } from '../../components/ui/FilterBar';
+import { FilterBar } from '../../components/ui/FilterBar';
 import { TablePageSkeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import ErrorState from '../../components/ui/ErrorState';
@@ -77,10 +77,15 @@ export default function DirectivesListPage() {
 
       <FilterBar hasFilters={hasFilters} onClear={clearFilters}>
         <FilterBar.Item label="Status">
-          <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className={FILTER_SELECT}>
-            <option value="">All</option>
-            {STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
-          </select>
+          <SearchableSelect
+            className="w-44"
+            value={filters.status}
+            onChange={(v) => setFilter('status', v)}
+            options={[
+              { value: '', label: 'All' },
+              ...STATUSES.map((s) => ({ value: s, label: statusLabel(s) })),
+            ]}
+          />
         </FilterBar.Item>
         {(departments ?? []).length > 0 && (
           <>
@@ -99,10 +104,15 @@ export default function DirectivesListPage() {
         )}
         <FilterBar.Divider />
         <FilterBar.Item label="Overdue">
-          <select value={filters.overdue} onChange={(e) => setFilter('overdue', e.target.value)} className={FILTER_SELECT}>
-            <option value="">All</option>
-            <option value="true">Overdue only</option>
-          </select>
+          <SearchableSelect
+            className="w-44"
+            value={filters.overdue}
+            onChange={(v) => setFilter('overdue', v)}
+            options={[
+              { value: '', label: 'All' },
+              { value: 'true', label: 'Overdue only' },
+            ]}
+          />
         </FilterBar.Item>
       </FilterBar>
 
