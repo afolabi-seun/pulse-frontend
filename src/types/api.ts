@@ -1349,12 +1349,88 @@ export interface RoleDto {
   isStarterRole: boolean;
   permissions: RolePermissionDto[];
   holderCount: number;
+  /** Sensitive permissions a reset has put up for a second person's approval instead of applying. */
+  permissionsAwaitingApproval?: string[] | null;
 }
 
 export interface RoleHolderDto {
   id: string;
   name: string;
   email: string;
+}
+
+export type PermissionTier = 'Standard' | 'Protected' | 'Locked';
+
+export interface ScopeTierDto {
+  scope: PermissionScope;
+  tier: PermissionTier;
+}
+
+/** Every permission that exists, whether or not any role holds it — the role editor offers a scope
+ * picker for permissions a role does not hold yet. */
+export interface PermissionCatalogEntryDto {
+  key: string;
+  description: string;
+  area: string;
+  scopes: ScopeTierDto[];
+}
+
+export type GrantRequestStatus = 'Pending' | 'Approved' | 'Rejected' | 'Expired';
+
+export interface PermissionGrantRequestDto {
+  id: string;
+  roleId: string;
+  permissionKey: string;
+  scope: PermissionScope;
+  requestedById: string;
+  status: GrantRequestStatus;
+  expiresAt: string;
+  decidedById: string | null;
+  decidedAt: string | null;
+  rejectionReason: string | null;
+}
+
+export type PermissionGrantOutcome = 'Applied' | 'PendingApproval';
+
+export interface PermissionGrantOutcomeDto {
+  outcome: PermissionGrantOutcome;
+  roleId: string;
+  permissionKey: string;
+  scope: PermissionScope;
+  request: PermissionGrantRequestDto | null;
+}
+
+/** The Approvals screen: a pending request with the role's and the requester's names. */
+export interface PendingGrantRequestDto {
+  id: string;
+  roleId: string;
+  roleName: string;
+  permissionKey: string;
+  permissionDescription: string;
+  area: string;
+  scope: PermissionScope;
+  requestedById: string;
+  requestedByName: string;
+  expiresAt: string;
+}
+
+/** A null scope removes the permission from the role. */
+export interface RolePermissionChangeDto {
+  permissionKey: string;
+  scope: PermissionScope | null;
+}
+
+export type RolePermissionChangeOutcome = 'Applied' | 'PendingApproval' | 'AlreadyPending' | 'Revoked';
+
+export interface RolePermissionChangeOutcomeDto {
+  permissionKey: string;
+  outcome: RolePermissionChangeOutcome;
+  scope: PermissionScope | null;
+}
+
+export interface UpdateRolePermissionsResultDto {
+  role: RoleDto;
+  outcomes: RolePermissionChangeOutcomeDto[];
 }
 
 // ── Departments ───────────────────────────────────────────────────────────────
