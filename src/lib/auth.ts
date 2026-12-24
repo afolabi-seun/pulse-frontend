@@ -88,6 +88,7 @@ export type Capability =
   | 'directives-assign-departments' // CapabilityRegistry.DirectivesAssignDepartments — operating_executive
   | 'roles-access'               // CapabilityRegistry.RolesAccess — who sees the Roles screen
   | 'approvals-access'           // CapabilityRegistry.ApprovalsAccess — who sees the Approvals screen
+  | 'roles-manage-access'        // CapabilityRegistry.RolesManageAccess — who can create and edit roles
   | 'time-entry-submitter';      // CapabilityRegistry.TimeEntrySubmitter — every role except PMO (head_of_pmo/project_manager) and executive
 
 export function roleAllowed(capabilities: readonly string[] | null | undefined, cap: Capability): boolean {

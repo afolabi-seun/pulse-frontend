@@ -4,7 +4,18 @@ import { describe, it, expect, vi } from 'vitest';
 import RolesPage from '../RolesPage';
 import { renderWithProviders } from '../../../test/renderWithProviders';
 
+const allowManage = vi.hoisted(() => ({ value: false }));
+vi.mock('../../../hooks/useAuth', () => ({ useAuth: () => ({ allow: () => allowManage.value }) }));
 vi.mock('../../../api/roles', () => ({
+  useCreateRole: () => ({ mutate: vi.fn(), isPending: false }),
+  useCloneRole: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeactivateRole: () => ({ mutate: vi.fn(), isPending: false }),
+  useReactivateRole: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateRole: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateRolePermissions: () => ({ mutate: vi.fn(), isPending: false }),
+  useResetRole: () => ({ mutate: vi.fn(), isPending: false }),
+  usePendingGrantRequests: () => ({ data: [], isLoading: false, error: null, refetch: vi.fn() }),
+  usePermissionCatalog: () => ({ data: [], isLoading: false }),
   useRoleList: () => ({
     data: [
       {
@@ -46,5 +57,24 @@ describe('RolesPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Show the 1 person holding Head of PMO' }));
 
     expect(screen.getByRole('dialog')).toHaveTextContent('Ada Obi');
+  });
+
+  it('offers no editing to someone who cannot manage roles', () => {
+    allowManage.value = false;
+    renderWithProviders(<RolesPage />);
+
+    expect(screen.queryByRole('button', { name: /Create role/ })).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Clone')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Deactivate')).not.toBeInTheDocument();
+  });
+
+  it('offers create, clone and deactivate to someone who can manage roles', () => {
+    allowManage.value = true;
+    renderWithProviders(<RolesPage />);
+
+    expect(screen.getByRole('button', { name: /Create role/ })).toBeInTheDocument();
+    expect(screen.getAllByTitle('Clone')).toHaveLength(2);
+    expect(screen.getAllByTitle('Deactivate')).toHaveLength(2);
+    allowManage.value = false;
   });
 });
